@@ -144,15 +144,40 @@ function VueConnexion({ onLogin, onForgot, onRegister }) {
   const [error, setError] = useState('');
   const [focused, setFocused] = useState('');
 
-  const handle = (e) => {
+  const handle = async (e) => {
     e.preventDefault();
     if (!email || !password) { setError('Veuillez remplir tous les champs.'); return; }
-    const account = DEMO_ACCOUNTS.find(a => a.email === email && a.password === password);
-    if (!account) { setError('Email ou mot de passe incorrect.'); return; }
-    setError(''); setLoading(true);
-    setTimeout(() => { setLoading(false); onLogin(account); }, 900);
-  };
-
+    
+    setError('');
+    setLoading(true);
+    
+    try {
+        const response = await fetch('http://127.0.0.1:8000/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+        });
+        
+        const data = await response.json();
+        
+        if (!response.ok) {
+            setError(data.message || 'Email ou mot de passe incorrect.');
+            setLoading(false);
+            return;
+        }
+        
+        // Stocker le token pour les prochaines requêtes
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        
+        setLoading(false);
+        onLogin(data.user);
+        
+    } catch (err) {
+        setError('Erreur de connexion au serveur. Vérifiez que le backend tourne.');
+        setLoading(false);
+    }
+};
   const eyeBtn = (
     <button type="button" onClick={() => setShowPwd(v => !v)} style={{ position:'absolute', right:12, top:'50%', transform:'translateY(-50%)', background:'none', border:'none', cursor:'pointer', fontSize:14, opacity:0.5, padding:2 }}>
       {showPwd ? '🙈' : '👁'}
