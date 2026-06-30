@@ -9,7 +9,11 @@ class Chantier extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['nom', 'description', 'localisation', 'type_travaux', 'date_debut', 'date_fin_prevue', 'date_fin_reelle', 'avancement', 'statut', 'contrat_id', 'chef_chantier_id'];
+    protected $fillable = ['nom', 'description', 'localisation', 'type_travaux', 'date_debut', 'date_fin_prevue', 'date_fin_reelle', 'avancement', 'statut', 'contrat_id', 'chef_chantier_id', 'intervenants'];
+
+    protected $casts = [
+        'intervenants' => 'array',
+    ];
 
     public function contrat()
     {

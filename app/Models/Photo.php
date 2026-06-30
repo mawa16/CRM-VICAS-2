@@ -15,4 +15,9 @@ class Photo extends Model
     {
         return $this->belongsTo(Chantier::class);
     }
+
+    public function uploader()
+    {
+        return $this->belongsTo(User::class, 'uploaded_by');
+    }
 }

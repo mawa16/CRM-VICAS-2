@@ -3,10 +3,16 @@ import { S } from '../styles/shared';
 
 export function StatutBadge({ statut }) {
   const map = {
-    retard:  [T.red,   T.redLight,   "● En retard"],
-    risque:  [T.amber, T.amberLight, "● Risque"],
-    encours: [T.blue,  T.blueLight,  "● En cours"],
-    termine: [T.green, T.greenLight, "● Terminé"],
+    // Statuts BD
+    planifie: [T.gray,  T.grayLight,  "● Planifié"],
+    en_cours: [T.blue,  T.blueLight,  "● En cours"],
+    termine:  [T.green, T.greenLight, "● Terminé"],
+    bloque:   [T.red,   T.redLight,   "● Bloqué"],
+    
+    // Fallback/Legacy
+    retard:   [T.red,   T.redLight,   "● En retard"],
+    risque:   [T.amber, T.amberLight, "● Risque"],
+    encours:  [T.blue,  T.blueLight,  "● En cours"],
   };
   const [c, bg, label] = map[statut] || [T.gray, T.grayLight, statut];
   return <span style={S.badge(c, bg)}>{label}</span>;
@@ -23,7 +29,7 @@ export function NiveauBadge({ niveau }) {
 }
 
 export function ProgressBar({ pct, statut }) {
-  const color = statut === "retard" ? T.red : statut === "risque" ? T.amber : T.blue;
+  const color = (statut === "retard" || statut === "bloque") ? T.red : (statut === "risque" || statut === "planifie") ? T.amber : T.blue;
   return (
     <div style={S.progressWrap}>
       <div style={S.progressBg}>

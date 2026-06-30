@@ -77,8 +77,13 @@ export default function Parametres() {
             <div style={S.cardTitle}>ℹ️ À propos</div>
             <div style={{ fontSize: 12, color: T.textMuted, lineHeight: 1.8 }}>
               <div>CRM VICAS — v1.0.0</div>
-              <div>Développé par : Mame Awa Bakhoum SARR & Ndeye Maty NIANG</div>
-              <div>Cycle Licence L3GLSIb</div>
+              <div>Développés par :</div>
+              <div style={{ fontWeight: 600, color: T.textPrimary }}>
+                • Mame Awa Bakhoum SARR<br />
+                • Anta Diama KAMA<br />
+                • Ndeye Maty NIANG
+              </div>
+              <div style={{ marginTop: 4 }}>Cycle Licence L3GLSIb</div>
               <div style={{ marginTop: 8, color: T.blue }}>contact@vicas.sn</div>
             </div>
           </div>

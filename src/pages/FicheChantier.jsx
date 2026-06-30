@@ -1,205 +1,306 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { T } from '../styles/tokens';
 import { S } from '../styles/shared';
+import { api } from '../utils/api';
 
 export default function FicheChantier() {
   const navigate = useNavigate();
-  const [pct, setPct] = useState(0);
-  const [typeChoisi, setTypeChoisi] = useState("Curage");
-  const types = ["Construction", "Curage", "Pose réseaux", "Évacuation", "Entretien", "Réhabilitation", "Ouvrage d'art", "Autre"];
+
+  // Data loaded from API
+  const [contrats, setContrats] = useState([]);
+  const [chefs, setChefs] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Form fields
+  const [nom, setNom] = useState('');
+  const [description, setDescription] = useState('');
+  const [region, setRegion] = useState('Dakar');
+  const [ville, setVille] = useState('');
+  const [specification, setSpecification] = useState('');
+  const [typeTravaux, setTypeTravaux] = useState('Curage');
+  const [dateDebut, setDateDebut] = useState('');
+  const [dateFinPrevue, setDateFinPrevue] = useState('');
+  const [contratId, setContratId] = useState('');
+  const [chefChantierId, setChefChantierId] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const types = ["Construction", "Curage", "Pose réseaux", "Génie civil", "Réhabilitation"];
+
+  useEffect(() => {
+    async function loadFormData() {
+      try {
+        const [contratsData, usersData] = await Promise.all([
+          api.get('/contrats'),
+          api.get('/users')
+        ]);
+        setContrats(contratsData || []);
+        // Ne filtrer que les chefs de chantiers actifs
+        setChefs((usersData || []).filter(u => u.role === 'chef_chantier' && u.is_active));
+      } catch (err) {
+        console.error("Erreur lors du chargement du formulaire:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadFormData();
+  }, []);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (!nom || !region || !ville || !dateDebut || !dateFinPrevue || !contratId || !chefChantierId) {
+      alert("Veuillez remplir tous les champs obligatoires (*)");
+      return;
+    }
+
+    if (new Date(dateDebut) > new Date(dateFinPrevue)) {
+      alert("⚠️ Incohérence temporelle : La date de début ne peut pas être postérieure à la date de fin prévue.");
+      return;
+    }
+
+    const finalLocalisation = `${region} - ${ville} - ${specification}`;
+
+    setSubmitting(true);
+    try {
+      await api.post('/chantiers', {
+        nom,
+        description,
+        localisation: finalLocalisation,
+        type_travaux: typeTravaux,
+        date_debut: dateDebut,
+        date_fin_prevue: dateFinPrevue,
+        contrat_id: parseInt(contratId),
+        chef_chantier_id: parseInt(chefChantierId)
+      });
+      alert("Chantier créé avec succès !");
+      navigate('/chantiers');
+    } catch (err) {
+      alert("Erreur lors de la création du chantier: " + err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh', flexDirection: 'column', gap: 12 }}>
+        <div style={{ width: 40, height: 40, border: `3.5px solid ${T.border}`, borderTopColor: T.orange, borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+        <div style={{ fontSize: 13, color: T.textMuted }}>Chargement du formulaire...</div>
+      </div>
+    );
+  }
 
   return (
-    <div>
+    <form onSubmit={handleSubmit}>
       <div style={S.sectionHeader}>
         <div>
-          <div style={S.pageTitle}>Nouvelle fiche chantier</div>
-          <div style={S.pageSub}>Remplie par le chef de chantier</div>
+          <div style={S.pageTitle}>Créer un nouveau chantier</div>
+          <div style={S.pageSub}>Enregistrer une nouvelle fiche d'ouvrage technique</div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <button style={S.btn("outline")} onClick={() => navigate("/chantiers")}>Annuler</button>
-          <button style={S.btn("primary")}>✓ Soumettre</button>
+          <button type="button" style={S.btn("outline")} onClick={() => navigate("/chantiers")} disabled={submitting}>Annuler</button>
+          <button type="submit" style={S.btn("primary")} disabled={submitting}>
+            {submitting ? "Soumission..." : "✓ Créer le chantier"}
+          </button>
         </div>
       </div>
 
       <div style={S.grid2} className="grid-2">
         <div>
+          {/* Identification */}
           <div style={{ ...S.card, borderLeft: `3px solid ${T.blue}` }}>
-            <div style={S.cardTitle}>🔖 Identification</div>
-            {[
-              ["Intitulé du chantier *", "text", "Ex : Extension collecteur EU — Pikine Est"],
-              ["Référence / N° de marché *", "text", "VIC-2025-001"],
-            ].map(([l, t, p]) => (
-              <div key={l} style={S.formGroup}>
-                <label style={S.label}>{l}</label>
-                <input type={t} placeholder={p} style={S.input} />
-              </div>
-            ))}
-            <div style={S.grid2} className="grid-2">
-              <div style={S.formGroup}>
-                <label style={S.label}>Client / Maître d'ouvrage *</label>
-                <select style={S.input}>
-                  {["— Sélectionner —", "ONAS", "Ville de Dakar", "ADM", "SONES", "Conseil Rég. Thiès"].map(o => <option key={o}>{o}</option>)}
-                </select>
-              </div>
-              <div style={S.formGroup}>
-                <label style={S.label}>Région</label>
-                <select style={S.input}>
-                  {["— Sélectionner —", "Dakar", "Thiès", "Ziguinchor", "Saint-Louis"].map(o => <option key={o}>{o}</option>)}
-                </select>
-              </div>
+            <div style={S.cardTitle}>Identification du Chantier</div>
+            
+            <div style={S.formGroup}>
+              <label style={S.label}>Intitulé du chantier *</label>
+              <input 
+                type="text" 
+                required
+                value={nom}
+                onChange={e => setNom(e.target.value)}
+                placeholder="Ex : Réhabilitation du collecteur Fann" 
+                style={S.input} 
+              />
             </div>
-            <div style={S.grid2} className="grid-2">
+
+            <div style={S.formGroup}>
+              <label style={S.label}>Marché / Contrat rattaché *</label>
+              <select 
+                required
+                value={contratId}
+                onChange={e => {
+                  const val = e.target.value;
+                  setContratId(val);
+                  const selected = contrats.find(c => Number(c.id) === Number(val));
+                  if (selected) {
+                    if (selected.date_debut) setDateDebut(selected.date_debut);
+                    if (selected.date_fin) setDateFinPrevue(selected.date_fin);
+                  }
+                }}
+                style={S.input}
+              >
+                <option value="">— Sélectionner un contrat —</option>
+                {contrats.map(c => (
+                  <option key={c.id} value={c.id}>
+                    {c.reference} — {c.description} ({Number(c.montant).toLocaleString('fr-FR')} FCFA)
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div style={S.formGroup}>
+              <label style={S.label}>Chef de chantier affecté *</label>
+              <select 
+                required
+                value={chefChantierId}
+                onChange={e => setChefChantierId(e.target.value)}
+                style={S.input}
+              >
+                <option value="">— Sélectionner un chef —</option>
+                {chefs.map(chef => (
+                  <option key={chef.id} value={chef.id}>
+                    {chef.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div style={{ ...S.grid3, marginTop: 14 }} className="grid-3">
               <div style={S.formGroup}>
-                <label style={S.label}>Commune / Quartier</label>
-                <input type="text" placeholder="Ex : Pikine, Guédiawaye…" style={S.input} />
+                <label style={S.label}>Région *</label>
+                <select 
+                  required
+                  value={region}
+                  onChange={e => {
+                    setRegion(e.target.value);
+                    setVille('');
+                  }}
+                  style={S.input}
+                >
+                  {["Dakar", "Thiès", "Diourbel", "Fatick", "Kaffrine", "Kaolack", "Kédougou", "Kolda", "Louga", "Matam", "Saint-Louis", "Sédhiou", "Tambacounda", "Ziguinchor"].map(r => (
+                    <option key={r} value={r}>{r}</option>
+                  ))}
+                </select>
               </div>
+
               <div style={S.formGroup}>
-                <label style={S.label}>Coordonnées GPS</label>
-                <input type="text" placeholder="14.76° N, 17.36° O" style={S.input} />
+                <label style={S.label}>Ville / Commune *</label>
+                {region === 'Dakar' ? (
+                  <select 
+                    required 
+                    value={ville} 
+                    onChange={e => setVille(e.target.value)} 
+                    style={S.input}
+                  >
+                    <option value="">— Choisir une commune —</option>
+                    <option value="Dakar-Plateau">Dakar-Plateau</option>
+                    <option value="Fann">Fann</option>
+                    <option value="Médina">Médina</option>
+                    <option value="Grand Yoff">Grand Yoff</option>
+                    <option value="Pikine">Pikine</option>
+                    <option value="Guédiawaye">Guédiawaye</option>
+                    <option value="Rufisque">Rufisque</option>
+                    <option value="Mbao">Mbao</option>
+                  </select>
+                ) : region === 'Thiès' ? (
+                  <select 
+                    required 
+                    value={ville} 
+                    onChange={e => setVille(e.target.value)} 
+                    style={S.input}
+                  >
+                    <option value="">— Choisir une ville —</option>
+                    <option value="Thiès">Thiès</option>
+                    <option value="Mbour">Mbour</option>
+                  </select>
+                ) : (
+                  <input 
+                    type="text" 
+                    required 
+                    value={ville} 
+                    placeholder="Ex: Touba, Matam..." 
+                    onChange={e => setVille(e.target.value)} 
+                    style={S.input}
+                  />
+                )}
+              </div>
+
+              <div style={S.formGroup}>
+                <label style={S.label}>Rue / Spécifications / Autre</label>
+                <input 
+                  type="text" 
+                  value={specification} 
+                  placeholder="Ex: Rue 12, Cité Asecna..." 
+                  onChange={e => setSpecification(e.target.value)} 
+                  style={S.input}
+                />
               </div>
             </div>
           </div>
 
+          {/* Type de travaux */}
           <div style={{ ...S.card, borderLeft: `3px solid ${T.purple}` }}>
-            <div style={S.cardTitle}>🔧 Type de travaux</div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 8, marginBottom: 12 }}>
+            <div style={S.cardTitle}>Nature des travaux</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(100px, 1fr))", gap: 8, marginBottom: 12 }}>
               {types.map(t => (
-                <button key={t} onClick={() => setTypeChoisi(t)} style={{
-                  padding: "8px 4px", borderRadius: 7,
-                  border: `1px solid ${typeChoisi === t ? T.blue : T.border}`,
-                  background: typeChoisi === t ? T.blueLight : T.white,
-                  color: typeChoisi === t ? T.navy : T.textMuted,
-                  fontSize: 11, cursor: "pointer", textAlign: "center"
-                }}>{t}</button>
+                <button 
+                  type="button"
+                  key={t} 
+                  onClick={() => setTypeTravaux(t)} 
+                  style={{
+                    padding: "10px 4px", borderRadius: 7,
+                    border: `1.5px solid ${typeTravaux === t ? T.blue : T.border}`,
+                    background: typeTravaux === t ? T.blueLight : "rgba(255,255,255,0.03)",
+                    color: typeTravaux === t ? T.textPrimary : T.textMuted,
+                    fontSize: 11, cursor: "pointer", textAlign: "center",
+                    fontWeight: typeTravaux === t ? 700 : 500,
+                    transition: 'all 0.15s'
+                  }}
+                >{t}</button>
               ))}
             </div>
             <div style={S.formGroup}>
-              <label style={S.label}>Description détaillée</label>
-              <textarea style={{ ...S.input, minHeight: 72, resize: "vertical" }} placeholder="Décrire la nature précise des travaux…" />
-            </div>
-          </div>
-
-          <div style={{ ...S.card, borderLeft: `3px solid ${T.amber}` }}>
-            <div style={S.cardTitle}>📈 Avancement des travaux</div>
-            <div style={S.formGroup}>
-              <label style={S.label}>Taux de réalisation global *</label>
-              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <input type="range" min="0" max="100" value={pct} onChange={e => setPct(+e.target.value)} style={{ flex: 1 }} />
-                <span style={{ fontSize: 20, fontWeight: 700, minWidth: 48, color: pct < 30 ? T.red : pct < 60 ? T.amber : T.blue }}>{pct}%</span>
-              </div>
-              <div style={{ height: 8, background: T.grayLight, borderRadius: 4, overflow: "hidden", marginTop: 6 }}>
-                <div style={{ height: 8, width: `${pct}%`, background: pct < 30 ? T.red : pct < 60 ? T.amber : T.blue, borderRadius: 4, transition: "width .2s" }} />
-              </div>
-            </div>
-            <div style={S.grid2} className="grid-2">
-              <div style={S.formGroup}>
-                <label style={S.label}>Phase actuelle</label>
-                <select style={S.input}>
-                  {["Installation", "Terrassement", "Gros œuvre", "Pose réseaux", "Finitions", "Réception"].map(o => <option key={o}>{o}</option>)}
-                </select>
-              </div>
-              <div style={S.formGroup}>
-                <label style={S.label}>Prochaine étape</label>
-                <input type="text" placeholder="Ex : Coulage dalle…" style={S.input} />
-              </div>
-            </div>
-            <div style={S.formGroup}>
-              <label style={S.label}>Observations / compte-rendu</label>
-              <textarea style={{ ...S.input, minHeight: 64, resize: "vertical" }} placeholder="État d'avancement, difficultés, décisions prises…" />
+              <label style={S.label}>Description détaillée des ouvrages</label>
+              <textarea 
+                value={description}
+                onChange={e => setDescription(e.target.value)}
+                style={{ ...S.input, minHeight: 100, resize: "vertical" }} 
+                placeholder="Décrivez la nature précise des travaux à effectuer (longueur de réseau, volume de béton, profondeur de curage...)" 
+              />
             </div>
           </div>
         </div>
 
         <div>
+          {/* Calendrier */}
           <div style={{ ...S.card, borderLeft: `3px solid ${T.coral}` }}>
-            <div style={S.cardTitle}>📅 Calendrier & budget</div>
-            <div style={S.grid2} className="grid-2">
-              {[["Date de début *", "date"], ["Date de fin prévue *", "date"]].map(([l, t]) => (
-                <div key={l} style={S.formGroup}>
-                  <label style={S.label}>{l}</label>
-                  <input type={t} style={S.input} />
-                </div>
-              ))}
-              <div style={S.formGroup}>
-                <label style={S.label}>Durée (jours ouvrables)</label>
-                <input type="number" placeholder="Ex : 90" style={S.input} />
-              </div>
-              <div style={S.formGroup}>
-                <label style={S.label}>Mode de financement</label>
-                <select style={S.input}>
-                  {["Budget national", "Bailleur international", "Collectivité", "Mixte"].map(o => <option key={o}>{o}</option>)}
-                </select>
-              </div>
-            </div>
-            <div style={S.grid2} className="grid-2">
-              {[["Montant du marché (FCFA)", "Ex : 45 000 000"], ["Montant décaissé (FCFA)", "Ex : 18 000 000"]].map(([l, p]) => (
-                <div key={l} style={S.formGroup}>
-                  <label style={S.label}>{l}</label>
-                  <input type="text" placeholder={p} style={S.input} />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ ...S.card, borderLeft: `3px solid ${T.red}` }}>
-            <div style={S.cardTitle}>⚠️ Risques & blocages</div>
+            <div style={S.cardTitle}>Calendrier d'Exécution</div>
             <div style={S.grid2} className="grid-2">
               <div style={S.formGroup}>
-                <label style={S.label}>Niveau de risque</label>
-                <select style={S.input}>
-                  {["Faible", "Moyen", "Élevé", "Bloqué"].map(o => <option key={o}>{o}</option>)}
-                </select>
+                <label style={S.label}>Date de début des travaux *</label>
+                <input 
+                  type="date" 
+                  required
+                  value={dateDebut}
+                  onChange={e => setDateDebut(e.target.value)}
+                  style={S.input} 
+                />
               </div>
               <div style={S.formGroup}>
-                <label style={S.label}>Type de blocage</label>
-                <select style={S.input}>
-                  {["Aucun", "Accès au site", "Matériaux", "Conflit foncier", "Intempéries", "Technique", "Paiement"].map(o => <option key={o}>{o}</option>)}
-                </select>
+                <label style={S.label}>Date de fin prévue *</label>
+                <input 
+                  type="date" 
+                  required
+                  value={dateFinPrevue}
+                  onChange={e => setDateFinPrevue(e.target.value)}
+                  style={S.input} 
+                />
               </div>
             </div>
-            <div style={S.formGroup}>
-              <label style={S.label}>Description / action corrective</label>
-              <textarea style={{ ...S.input, minHeight: 60, resize: "vertical" }} placeholder="Décrire le problème et les mesures prises…" />
-            </div>
-          </div>
-
-          <div style={{ ...S.card, borderLeft: `3px solid ${T.purple}` }}>
-            <div style={S.cardTitle}>🖼️ Galerie photos</div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-              {["Photos « Avant »", "Photos « Après » / en cours"].map((label, si) => (
-                <div key={label}>
-                  <div style={{ fontSize: 12, color: T.textMuted, marginBottom: 6 }}>{label}</div>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
-                    {[0, 1].map(i => (
-                      <div key={i} style={{
-                        aspectRatio: "4/3", borderRadius: 7,
-                        border: `1px dashed ${T.border}`,
-                        background: si === 0 && i === 0 ? T.blueLight : T.grayLight,
-                        display: "flex", flexDirection: "column", alignItems: "center",
-                        justifyContent: "center", gap: 4, fontSize: 10, color: T.textMuted, cursor: "pointer"
-                      }}>
-                        <span style={{ fontSize: 18 }}>{si === 0 && i === 0 ? "📷" : "+"}</span>
-                        <span>{si === 0 && i === 0 ? "Avt-01.jpg" : "Ajouter"}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div style={S.card}>
-            <div style={S.cardTitle}>✅ Contrôle qualité</div>
-            {["Plan d'exécution validé", "Réception des matériaux conforme", "Implantation vérifiée géomètre", "Essais de compactage effectués", "Rapport de visite signé"].map((item, i) => (
-              <label key={i} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, fontSize: 13, cursor: "pointer" }}>
-                <input type="checkbox" defaultChecked={i === 0} style={{ accentColor: T.blue }} />
-                {item}
-              </label>
-            ))}
           </div>
         </div>
       </div>
-    </div>
+    </form>
   );
 }

@@ -1,84 +1,30 @@
 import { useState } from 'react';
 import { T } from '../styles/tokens';
+import { S } from '../styles/shared';
 
-// Comptes demo (mot de passe par défaut : "vicas2025")
 const DEMO_ACCOUNTS = [
-  { email: "c.ndiaye@vicas.sn",  password: "vicas2025", nom: "Cheikh Tidiane Ndiaye", role: "Direction"        },
-  { email: "i.diallo@vicas.sn",  password: "vicas2025", nom: "Ibrahima Diallo",       role: "Chef de chantier" },
-  { email: "m.sow@vicas.sn",     password: "vicas2025", nom: "Mariama Sow",           role: "Chef de chantier" },
-  { email: "o.faye@vicas.sn",    password: "vicas2025", nom: "Ousmane Faye",          role: "Chef de chantier" },
-  { email: "a.diop@vicas.sn",    password: "vicas2025", nom: "Aminata Diop",          role: "Commercial"       },
-  { email: "p.sarr@vicas.sn",    password: "vicas2025", nom: "Pape Sarr",             role: "Chef de chantier" },
+  { email: "admin@vicas.sn",     password: "vicas2025", nom: "Admin Système", role: "admin" },
+  { email: "c.ndiaye@vicas.sn",  password: "vicas2025", nom: "C. T. Ndiaye",    role: "direction" },
+  { email: "i.diallo@vicas.sn",  password: "vicas2025", nom: "I. Diallo",       role: "chef_chantier" },
+  { email: "a.diop@vicas.sn",    password: "vicas2025", nom: "A. Diop",          role: "commercial" },
 ];
 
-// ─── Shared UI ──────────────────────────────────────────────────────────────
-
-function PanneauGauche() {
+function Field({ label, type="text", value, onChange, onFocus, onBlur, name, placeholder, icon, extra }) {
   return (
-    <div style={{
-      width: '46%', minWidth: 340,
-      background: `linear-gradient(160deg, ${T.navy} 0%, ${T.navyMid} 55%, #0D2348 100%)`,
-      display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-      padding: '3rem', position: 'relative', overflow: 'hidden',
-    }}>
-      <div style={{ position:'absolute', top:-100, right:-100, width:380, height:380, borderRadius:'50%', background:'rgba(30,91,184,0.18)', pointerEvents:'none' }} />
-      <div style={{ position:'absolute', bottom:-80, left:-60, width:280, height:280, borderRadius:'50%', background:'rgba(232,101,10,0.12)', pointerEvents:'none' }} />
-
-      {/* Logo */}
-      <div style={{ display:'flex', alignItems:'center', gap:14, position:'relative' }}>
-        <div style={{ width:46, height:46, borderRadius:12, background:'linear-gradient(135deg, #E8650A 0%, #F89B52 100%)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:22, fontWeight:800, color:'#fff', boxShadow:'0 4px 16px rgba(232,101,10,0.45)', flexShrink:0 }}>V</div>
-        <div>
-          <div style={{ fontWeight:800, fontSize:20, color:'#fff', letterSpacing:'-0.02em', lineHeight:1 }}>VICAS</div>
-          <div style={{ fontSize:11, color:T.orangeMid, fontWeight:500, letterSpacing:'0.14em', marginTop:3 }}>CRM</div>
-        </div>
-      </div>
-
-      {/* Slogan */}
-      <div style={{ position:'relative' }}>
-        <div style={{ display:'inline-block', background:'rgba(232,101,10,0.18)', color:T.orangeMid, fontSize:11, fontWeight:600, letterSpacing:'0.12em', padding:'4px 12px', borderRadius:20, marginBottom:20, border:'1px solid rgba(232,101,10,0.25)', textTransform:'uppercase' }}>
-          Gestion de chantiers
-        </div>
-        <h1 style={{ fontSize:38, fontWeight:800, color:'#fff', lineHeight:1.15, margin:'0 0 18px', letterSpacing:'-0.03em' }}>
-          Pilotez vos<br />
-          <span style={{ background:`linear-gradient(90deg, ${T.orange}, ${T.orangeMid})`, WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent' }}>projets terrain</span>
-          <br />en toute clarté.
-        </h1>
-        <p style={{ fontSize:14, color:T.sidebarText, lineHeight:1.65, margin:0, maxWidth:340 }}>
-          Suivez vos chantiers, gérez vos équipes et gardez le contrôle sur chaque étape — depuis un seul tableau de bord.
-        </p>
-      </div>
-
-      {/* Stats */}
-      <div style={{ display:'flex', gap:32, position:'relative' }}>
-        {[{ val:'47', lbl:'Chantiers actifs' }, { val:'12', lbl:'Équipes terrain' }, { val:'98%', lbl:'Taux de livraison' }].map((s,i) => (
-          <div key={i}>
-            <div style={{ fontSize:24, fontWeight:800, color:'#fff', letterSpacing:'-0.03em' }}>{s.val}</div>
-            <div style={{ fontSize:11, color:T.sidebarText, marginTop:2 }}>{s.lbl}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Field({ label, type="text", value, onChange, onFocus, onBlur, focused, name, placeholder, icon, extra }) {
-  return (
-    <div style={{ marginBottom:18 }}>
-      <label style={{ display:'block', fontSize:12, fontWeight:600, color:T.textPrimary, marginBottom:6 }}>{label}</label>
-      <div style={{ position:'relative' }}>
-        <span style={{ position:'absolute', left:12, top:'50%', transform:'translateY(-50%)', fontSize:15, pointerEvents:'none', opacity:0.45 }}>{icon}</span>
+    <div style={{ marginBottom: 18 }}>
+      <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: T.textSecondary, marginBottom: 6 }}>{label}</label>
+      <div style={{ position: 'relative' }}>
+        <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 15, pointerEvents: 'none', opacity: 0.5 }}>{icon}</span>
         <input
           type={type} value={value} onChange={onChange} placeholder={placeholder}
           onFocus={onFocus} onBlur={onBlur}
           style={{
-            width:'100%', padding:'11px 12px 11px 36px',
-            fontSize:14, borderRadius:9,
-            border:`1.5px solid ${focused===name ? T.blue : T.border}`,
-            background: focused===name ? T.bluePale : T.white,
-            color:T.textPrimary, outline:'none', boxSizing:'border-box',
-            transition:'border-color 0.15s, background 0.15s',
-            boxShadow: focused===name ? '0 0 0 3px rgba(30,91,184,0.12)' : 'none',
+            ...S.input,
+            paddingLeft: 36,
             paddingRight: extra ? 42 : 12,
+            border: `1.5px solid ${T.border}`,
+            background: "rgba(15, 23, 42, 0.55)",
+            boxShadow: "inset 0 2px 4px rgba(0, 0, 0, 0.2)",
           }}
         />
         {extra}
@@ -87,32 +33,15 @@ function Field({ label, type="text", value, onChange, onFocus, onBlur, focused, 
   );
 }
 
-function Btn({ children, onClick, type="button", disabled, variant="primary", full }) {
-  const isPrimary = variant === "primary";
-  return (
-    <button type={type} onClick={onClick} disabled={disabled} style={{
-      width: full ? '100%' : 'auto',
-      padding:'13px 20px', borderRadius:9, border: isPrimary ? 'none' : `1.5px solid ${T.border}`,
-      background: disabled ? T.grayMid : isPrimary ? `linear-gradient(90deg, ${T.orange} 0%, #F27C2A 100%)` : T.white,
-      color: isPrimary ? '#fff' : T.textPrimary,
-      fontSize:14, fontWeight:700, cursor: disabled ? 'not-allowed' : 'pointer',
-      boxShadow: disabled || !isPrimary ? 'none' : '0 4px 16px rgba(232,101,10,0.35)',
-      transition:'all 0.2s', display:'flex', alignItems:'center', justifyContent:'center', gap:8,
-    }}>
-      {children}
-    </button>
-  );
-}
-
 function Alert({ type, children }) {
   const styles = {
-    error:   { bg:'#FCEAEA', border:'#F5C0C0', color:T.red,   icon:'⚠️' },
-    success: { bg:'#E4F5EA', border:'#B0DDB8', color:T.green, icon:'✅' },
-    info:    { bg:T.blueLight, border:T.grayMid, color:T.navy, icon:'ℹ️' },
+    error:   { bg: 'rgba(239, 68, 68, 0.15)', border: 'rgba(239, 68, 68, 0.3)', color: T.red,   icon: '🚨' },
+    success: { bg: 'rgba(34, 197, 94, 0.15)', border: 'rgba(34, 197, 94, 0.3)', color: T.green, icon: '✅' },
+    info:    { bg: T.blueLight, border: T.border, color: T.blue, icon: 'ℹ️' },
   };
   const s = styles[type] || styles.info;
   return (
-    <div style={{ background:s.bg, border:`1px solid ${s.border}`, borderRadius:8, padding:'9px 12px', marginBottom:16, fontSize:13, color:s.color, display:'flex', alignItems:'center', gap:7 }}>
+    <div style={{ background: s.bg, border: `1px solid ${s.border}`, borderRadius: 8, padding: '10px 14px', marginBottom: 16, fontSize: 13, color: s.color, display: 'flex', alignItems: 'center', gap: 8 }}>
       <span>{s.icon}</span> {children}
     </div>
   );
@@ -120,7 +49,7 @@ function Alert({ type, children }) {
 
 function Spinner() {
   return (
-    <span style={{ display:'inline-block', width:14, height:14, border:'2px solid rgba(255,255,255,0.3)', borderTopColor:'#fff', borderRadius:'50%', animation:'spin 0.7s linear infinite' }}>
+    <span style={{ display: 'inline-block', width: 14, height: 14, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }}>
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </span>
   );
@@ -128,21 +57,19 @@ function Spinner() {
 
 function BackLink({ onClick, label="← Retour à la connexion" }) {
   return (
-    <button onClick={onClick} style={{ background:'none', border:'none', color:T.blue, fontSize:13, cursor:'pointer', padding:0, marginBottom:24, display:'flex', alignItems:'center', gap:4 }}>
+    <button onClick={onClick} style={{ background: 'none', border: 'none', color: T.blue, fontSize: 13, cursor: 'pointer', padding: 0, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}>
       {label}
     </button>
   );
 }
 
 // ─── VUE : CONNEXION ────────────────────────────────────────────────────────
-
 function VueConnexion({ onLogin, onForgot, onRegister }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [focused, setFocused] = useState('');
 
   const handle = async (e) => {
     e.preventDefault();
@@ -166,7 +93,6 @@ function VueConnexion({ onLogin, onForgot, onRegister }) {
             return;
         }
         
-        // Stocker le token pour les prochaines requêtes
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
         
@@ -177,66 +103,89 @@ function VueConnexion({ onLogin, onForgot, onRegister }) {
         setError('Erreur de connexion au serveur. Vérifiez que le backend tourne.');
         setLoading(false);
     }
-};
+  };
+
   const eyeBtn = (
-    <button type="button" onClick={() => setShowPwd(v => !v)} style={{ position:'absolute', right:12, top:'50%', transform:'translateY(-50%)', background:'none', border:'none', cursor:'pointer', fontSize:14, opacity:0.5, padding:2 }}>
+    <button type="button" onClick={() => setShowPwd(v => !v)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, opacity: 0.5, padding: 2 }}>
       {showPwd ? '🙈' : '👁'}
     </button>
   );
 
+  const getRoleLabel = (r) => {
+    if (r === 'admin') return 'Admin';
+    if (r === 'direction') return 'Direction';
+    if (r === 'chef_chantier') return 'Chef';
+    if (r === 'commercial') return 'Commercial';
+    return r;
+  };
+
   return (
     <>
-      <div style={{ marginBottom:32 }}>
-        <h2 style={{ fontSize:26, fontWeight:700, color:T.navy, margin:'0 0 8px', letterSpacing:'-0.02em' }}>Connexion</h2>
-        <p style={{ fontSize:14, color:T.textMuted, margin:0 }}>Accédez à votre espace de gestion.</p>
+      <div style={{ marginBottom: 24, textAlign: 'center' }}>
+        <h2 style={{ fontSize: 24, fontWeight: 800, color: T.textPrimary, margin: '0 0 6px', letterSpacing: '-0.02em' }}>Connexion</h2>
+        <p style={{ fontSize: 13, color: T.textMuted, margin: 0 }}>Accédez au CRM de suivi VICAS S.A.R.L.</p>
       </div>
 
       <form onSubmit={handle} noValidate>
-        <Field label="Adresse e-mail" name="email" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="prenom.nom@vicas.sn" icon="✉" focused={focused} onFocus={()=>setFocused('email')} onBlur={()=>setFocused('')} />
-        <Field label="Mot de passe" name="pwd" type={showPwd?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••" icon="🔒" focused={focused} onFocus={()=>setFocused('pwd')} onBlur={()=>setFocused('')} extra={eyeBtn} />
+        <Field label="Adresse e-mail" name="email" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="prenom.nom@vicas.sn" icon="✉" />
+        <Field label="Mot de passe" name="pwd" type={showPwd?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••" icon="🔒" extra={eyeBtn} />
 
-        <div style={{ textAlign:'right', marginBottom:18, marginTop:-10 }}>
-          <button type="button" onClick={onForgot} style={{ background:'none', border:'none', color:T.blue, fontSize:12, fontWeight:500, cursor:'pointer', padding:0 }}>
+        <div style={{ textAlign: 'right', marginBottom: 18, marginTop: -10 }}>
+          <button type="button" onClick={onForgot} style={{ background: 'none', border: 'none', color: T.blue, fontSize: 12, fontWeight: 600, cursor: 'pointer', padding: 0 }}>
             Mot de passe oublié ?
           </button>
         </div>
 
         {error && <Alert type="error">{error}</Alert>}
 
-        <Btn type="submit" disabled={loading} full>
-          {loading ? <><Spinner /> Connexion en cours…</> : 'Se connecter →'}
-        </Btn>
+        <button type="submit" disabled={loading} style={{ ...S.btn("primary"), width: '100%', padding: '12px' }}>
+          {loading ? <><Spinner /> Connexion...</> : 'Se connecter'}
+        </button>
       </form>
 
-      <div style={{ display:'flex', alignItems:'center', gap:12, margin:'22px 0' }}>
-        <div style={{ flex:1, height:1, background:T.border }} />
-        <span style={{ fontSize:12, color:T.textMuted }}>ou</span>
-        <div style={{ flex:1, height:1, background:T.border }} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '20px 0' }}>
+        <div style={{ flex: 1, height: 1, background: T.border }} />
+        <span style={{ fontSize: 11, color: T.textMuted, textTransform: 'uppercase', letterSpacing: '0.04em' }}>ou</span>
+        <div style={{ flex: 1, height: 1, background: T.border }} />
       </div>
 
-      <Btn variant="secondary" full onClick={onRegister}>
-        <span style={{ fontSize:15 }}>➕</span> Créer un compte
-      </Btn>
+      <button onClick={onRegister} style={{ ...S.btn("outline"), width: '100%', padding: '11px', fontWeight: 700 }}>
+        Créer un compte collaborateur
+      </button>
 
       {/* Comptes demo */}
-      <div style={{ marginTop:24, padding:'12px 14px', background:T.bluePale, borderRadius:9, border:`1px solid ${T.blueLight}` }}>
-        <div style={{ fontSize:11, fontWeight:600, color:T.navy, marginBottom:8, letterSpacing:'0.04em', textTransform:'uppercase' }}>Comptes de démo</div>
-        {DEMO_ACCOUNTS.slice(0,3).map(a => (
-          <div key={a.email} onClick={() => { setEmail(a.email); setPassword(a.password); }} style={{ fontSize:12, color:T.blue, cursor:'pointer', padding:'3px 0', display:'flex', justifyContent:'space-between' }}>
-            <span>{a.nom}</span>
-            <span style={{ color:T.textMuted }}>{a.role}</span>
-          </div>
-        ))}
-        <div style={{ fontSize:11, color:T.textMuted, marginTop:6 }}>Cliquez sur un compte pour préremplir · Mot de passe : <b>vicas2025</b></div>
+      <div style={{ marginTop: 24, padding: '14px', background: 'rgba(255,255,255,0.02)', borderRadius: 12, border: `1px solid ${T.border}` }}>
+        <div style={{ fontSize: 10, fontWeight: 700, color: T.textSecondary, marginBottom: 8, letterSpacing: '0.06em', textTransform: 'uppercase' }}>🔧 Comptes de démo (Soutenance)</div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+          {DEMO_ACCOUNTS.map(a => (
+            <div 
+              key={a.email} 
+              onClick={() => { setEmail(a.email); setPassword(a.password); }} 
+              style={{ 
+                fontSize: 11, color: T.textSecondary, cursor: 'pointer', padding: '6px 8px', 
+                background: 'rgba(255,255,255,0.04)', borderRadius: 8, border: `1px solid ${T.border}`,
+                textAlign: 'center', fontWeight: 600, transition: 'all 0.15s',
+                display: 'flex', flexDirection: 'column', gap: 2
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'rgba(59, 130, 246, 0.1)'; e.currentTarget.style.borderColor = T.blue; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)'; e.currentTarget.style.borderColor = T.border; }}
+            >
+              <span style={{ color: T.textPrimary }}>{a.nom}</span>
+              <span style={{ fontSize: 9, color: T.textMuted }}>{getRoleLabel(a.role)}</span>
+            </div>
+          ))}
+        </div>
+        <div style={{ fontSize: 10, color: T.textMuted, marginTop: 10, textAlign: 'center' }}>
+          Mot de passe universel : <b>vicas2025</b>
+        </div>
       </div>
     </>
   );
 }
 
 // ─── VUE : MOT DE PASSE OUBLIÉ ──────────────────────────────────────────────
-
 function VueForgot({ onBack }) {
-  const [step, setStep] = useState(1); // 1=email, 2=code, 3=nouveau mdp, 4=succès
+  const [step, setStep] = useState(1); 
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [pwd, setPwd] = useState('');
@@ -244,19 +193,16 @@ function VueForgot({ onBack }) {
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [focused, setFocused] = useState('');
 
   const sendCode = () => {
     if (!email) { setError('Veuillez saisir votre adresse e-mail.'); return; }
-    const exists = DEMO_ACCOUNTS.find(a => a.email === email);
-    if (!exists) { setError('Aucun compte trouvé avec cet e-mail.'); return; }
     setError(''); setLoading(true);
     setTimeout(() => { setLoading(false); setStep(2); }, 1000);
   };
 
   const verifyCode = () => {
     if (!code) { setError('Veuillez saisir le code.'); return; }
-    if (code !== '123456') { setError('Code incorrect. (Demo : 123456)'); return; }
+    if (code !== '123456') { setError('Code incorrect. (Démo : 123456)'); return; }
     setError(''); setStep(3);
   };
 
@@ -269,7 +215,7 @@ function VueForgot({ onBack }) {
   };
 
   const eyeBtn = (
-    <button type="button" onClick={() => setShowPwd(v => !v)} style={{ position:'absolute', right:12, top:'50%', transform:'translateY(-50%)', background:'none', border:'none', cursor:'pointer', fontSize:14, opacity:0.5, padding:2 }}>
+    <button type="button" onClick={() => setShowPwd(v => !v)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, opacity: 0.5, padding: 2 }}>
       {showPwd ? '🙈' : '👁'}
     </button>
   );
@@ -278,119 +224,48 @@ function VueForgot({ onBack }) {
     <>
       <BackLink onClick={onBack} />
 
-      {/* Étape 1 — saisir e-mail */}
       {step === 1 && <>
-        <div style={{ marginBottom:28 }}>
-          <div style={{ fontSize:32, marginBottom:12 }}>🔑</div>
-          <h2 style={{ fontSize:22, fontWeight:700, color:T.navy, margin:'0 0 8px', letterSpacing:'-0.02em' }}>Mot de passe oublié</h2>
-          <p style={{ fontSize:14, color:T.textMuted, margin:0, lineHeight:1.6 }}>
-            Saisissez votre adresse e-mail. Nous vous enverrons un code de vérification.
-          </p>
+        <div style={{ marginBottom: 24 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: T.textPrimary, margin: '0 0 6px', letterSpacing: '-0.02em' }}>Mot de passe oublié</h2>
+          <p style={{ fontSize: 13, color: T.textMuted, margin: 0 }}>Saisissez votre e-mail pour recevoir le code de vérification.</p>
         </div>
-        <Field label="Adresse e-mail" name="email" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="prenom.nom@vicas.sn" icon="✉" focused={focused} onFocus={()=>setFocused('email')} onBlur={()=>setFocused('')} />
+        <Field label="Adresse e-mail" name="email" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="prenom.nom@vicas.sn" icon="✉" />
         {error && <Alert type="error">{error}</Alert>}
-        <Btn full onClick={sendCode} disabled={loading}>
-          {loading ? <><Spinner /> Envoi en cours…</> : 'Envoyer le code →'}
-        </Btn>
+        <button onClick={sendCode} disabled={loading} style={{ ...S.btn("primary"), width: '100%', padding: '12px' }}>
+          {loading ? <><Spinner /> Envoi...</> : 'Envoyer le code'}
+        </button>
       </>}
 
-      {/* Étape 2 — saisir code */}
       {step === 2 && <>
-        <div style={{ marginBottom:28 }}>
-          <div style={{ fontSize:32, marginBottom:12 }}>📩</div>
-          <h2 style={{ fontSize:22, fontWeight:700, color:T.navy, margin:'0 0 8px', letterSpacing:'-0.02em' }}>Vérification</h2>
-          <p style={{ fontSize:14, color:T.textMuted, margin:0, lineHeight:1.6 }}>
-            Un code à 6 chiffres a été envoyé à <b>{email}</b>.
-          </p>
+        <div style={{ marginBottom: 24 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: T.textPrimary, margin: '0 0 6px', letterSpacing: '-0.02em' }}>Vérification</h2>
+          <p style={{ fontSize: 13, color: T.textMuted, margin: 0 }}>Un code a été envoyé à votre e-mail.</p>
         </div>
-        <Alert type="info">Code de démo : <b>123456</b></Alert>
-
-        {/* Inputs code 6 chiffres */}
-        <div style={{ marginBottom:20 }}>
-          <label style={{ display:'block', fontSize:12, fontWeight:600, color:T.textPrimary, marginBottom:8 }}>Code de vérification</label>
-          <div style={{ display:'flex', gap:8 }}>
-            {[0,1,2,3,4,5].map(i => (
-              <input key={i}
-                type="text" maxLength={1}
-                value={code[i] || ''}
-                onChange={e => {
-                  const val = e.target.value.replace(/\D/,'');
-                  const arr = code.split('');
-                  arr[i] = val;
-                  setCode(arr.join(''));
-                  if (val && e.target.nextSibling) e.target.nextSibling.focus();
-                }}
-                onKeyDown={e => {
-                  if (e.key === 'Backspace' && !code[i] && e.target.previousSibling) e.target.previousSibling.focus();
-                }}
-                style={{
-                  width:44, height:52, textAlign:'center', fontSize:20, fontWeight:700,
-                  borderRadius:9, border:`1.5px solid ${T.border}`, outline:'none',
-                  color:T.navy, background:T.white,
-                  transition:'border-color 0.15s',
-                }}
-                onFocus={e => e.target.style.borderColor = T.orange}
-                onBlur={e => e.target.style.borderColor = T.border}
-              />
-            ))}
-          </div>
-        </div>
-
+        <Alert type="info">Code de démonstration : <b>123456</b></Alert>
+        <Field label="Saisir le code à 6 chiffres" name="code" value={code} onChange={e=>setCode(e.target.value)} placeholder="123456" icon="🔑" />
         {error && <Alert type="error">{error}</Alert>}
-        <Btn full onClick={verifyCode}>Vérifier le code →</Btn>
-        <div style={{ textAlign:'center', marginTop:14 }}>
-          <button onClick={() => setStep(1)} style={{ background:'none', border:'none', color:T.textMuted, fontSize:12, cursor:'pointer' }}>
-            Renvoyer le code
-          </button>
-        </div>
+        <button onClick={verifyCode} style={{ ...S.btn("primary"), width: '100%', padding: '12px' }}>Vérifier le code</button>
       </>}
 
-      {/* Étape 3 — nouveau mot de passe */}
       {step === 3 && <>
-        <div style={{ marginBottom:28 }}>
-          <div style={{ fontSize:32, marginBottom:12 }}>🛡️</div>
-          <h2 style={{ fontSize:22, fontWeight:700, color:T.navy, margin:'0 0 8px', letterSpacing:'-0.02em' }}>Nouveau mot de passe</h2>
-          <p style={{ fontSize:14, color:T.textMuted, margin:0 }}>Choisissez un mot de passe sécurisé (min. 8 caractères).</p>
+        <div style={{ marginBottom: 24 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: T.textPrimary, margin: '0 0 6px', letterSpacing: '-0.02em' }}>Nouveau mot de passe</h2>
+          <p style={{ fontSize: 13, color: T.textMuted, margin: 0 }}>Choisissez un mot de passe solide (min. 8 caractères).</p>
         </div>
-
-        <Field label="Nouveau mot de passe" name="pwd" type={showPwd?'text':'password'} value={pwd} onChange={e=>setPwd(e.target.value)} placeholder="••••••••" icon="🔒" focused={focused} onFocus={()=>setFocused('pwd')} onBlur={()=>setFocused('')} extra={eyeBtn} />
-
-        {/* Force du mot de passe */}
-        {pwd && (
-          <div style={{ marginTop:-10, marginBottom:16 }}>
-            <div style={{ display:'flex', gap:4, marginBottom:4 }}>
-              {[
-                { ok: pwd.length >= 8,                     lbl:'8 car.'     },
-                { ok: /[A-Z]/.test(pwd),                   lbl:'Majuscule'  },
-                { ok: /[0-9]/.test(pwd),                   lbl:'Chiffre'    },
-                { ok: /[^A-Za-z0-9]/.test(pwd),            lbl:'Symbole'    },
-              ].map((r,i) => (
-                <div key={i} style={{ flex:1, height:4, borderRadius:2, background: r.ok ? T.green : T.grayMid, transition:'background 0.3s' }} />
-              ))}
-            </div>
-            <div style={{ fontSize:11, color:T.textMuted }}>
-              {[pwd.length>=8, /[A-Z]/.test(pwd), /[0-9]/.test(pwd), /[^A-Za-z0-9]/.test(pwd)].filter(Boolean).length < 2 ? 'Faible' : pwd.length < 10 ? 'Moyen' : 'Fort'}
-            </div>
-          </div>
-        )}
-
-        <Field label="Confirmer le mot de passe" name="confirm" type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="••••••••" icon="🔒" focused={focused} onFocus={()=>setFocused('confirm')} onBlur={()=>setFocused('')} />
-
+        <Field label="Nouveau mot de passe" name="pwd" type={showPwd?'text':'password'} value={pwd} onChange={e=>setPwd(e.target.value)} placeholder="••••••••" icon="🔒" extra={eyeBtn} />
+        <Field label="Confirmer le mot de passe" name="confirm" type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="••••••••" icon="🔒" />
         {error && <Alert type="error">{error}</Alert>}
-        <Btn full onClick={resetPwd} disabled={loading}>
-          {loading ? <><Spinner /> Enregistrement…</> : 'Réinitialiser →'}
-        </Btn>
+        <button onClick={resetPwd} disabled={loading} style={{ ...S.btn("primary"), width: '100%', padding: '12px' }}>
+          {loading ? <><Spinner /> Modification...</> : 'Réinitialiser le mot de passe'}
+        </button>
       </>}
 
-      {/* Étape 4 — succès */}
       {step === 4 && <>
-        <div style={{ textAlign:'center', padding:'32px 0' }}>
-          <div style={{ fontSize:52, marginBottom:16 }}>🎉</div>
-          <h2 style={{ fontSize:22, fontWeight:700, color:T.navy, marginBottom:10 }}>Mot de passe mis à jour !</h2>
-          <p style={{ fontSize:14, color:T.textMuted, lineHeight:1.65, marginBottom:28 }}>
-            Votre mot de passe a bien été réinitialisé. Vous pouvez maintenant vous connecter.
-          </p>
-          <Btn full onClick={onBack}>← Retour à la connexion</Btn>
+        <div style={{ textAlign: 'center', padding: '24px 0' }}>
+          <div style={{ fontSize: 40, marginBottom: 12 }}>🎉</div>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: T.textPrimary, marginBottom: 10 }}>Mot de passe modifié !</h2>
+          <p style={{ fontSize: 13, color: T.textMuted, marginBottom: 20 }}>Votre mot de passe a été mis à jour avec succès.</p>
+          <button onClick={onBack} style={{ ...S.btn("primary"), width: '100%', padding: '12px' }}>Se connecter</button>
         </div>
       </>}
     </>
@@ -398,219 +273,214 @@ function VueForgot({ onBack }) {
 }
 
 // ─── VUE : CRÉER UN COMPTE ──────────────────────────────────────────────────
-
 function VueRegister({ onBack }) {
-  const [step, setStep] = useState(1); // 1=infos, 2=mdp, 3=succès
-  const [form, setForm] = useState({ prenom:'', nom:'', email:'', role:'Chef de chantier', tel:'' });
+  const [step, setStep] = useState(1); 
+  const [form, setForm] = useState({ prenom:'', nom:'', email:'', role:'chef_chantier', tel:'' });
   const [pwd, setPwd] = useState('');
   const [confirm, setConfirm] = useState('');
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [focused, setFocused] = useState('');
 
   const set = (k,v) => setForm(f => ({ ...f, [k]:v }));
 
   const nextStep = () => {
     if (!form.prenom || !form.nom || !form.email) { setError('Veuillez remplir les champs obligatoires.'); return; }
-    if (!/\S+@\S+\.\S+/.test(form.email)) { setError("Format d'email invalide."); return; }
     setError(''); setStep(2);
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!pwd || !confirm) { setError('Veuillez remplir tous les champs.'); return; }
     if (pwd.length < 8) { setError('Le mot de passe doit contenir au moins 8 caractères.'); return; }
     if (pwd !== confirm) { setError('Les mots de passe ne correspondent pas.'); return; }
     setError(''); setLoading(true);
-    setTimeout(() => { setLoading(false); setStep(3); }, 1100);
+    try {
+      const response = await fetch('http://127.0.0.1:8000/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: `${form.prenom} ${form.nom}`,
+          email: form.email,
+          password: pwd,
+          role: form.role
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.message || 'Erreur lors de la création du compte.');
+        setLoading(false);
+        return;
+      }
+      setLoading(false);
+      setStep(3);
+    } catch (err) {
+      setError('Erreur de connexion au serveur. Vérifiez que le backend tourne.');
+      setLoading(false);
+    }
   };
 
   const eyeBtn = (
-    <button type="button" onClick={() => setShowPwd(v => !v)} style={{ position:'absolute', right:12, top:'50%', transform:'translateY(-50%)', background:'none', border:'none', cursor:'pointer', fontSize:14, opacity:0.5, padding:2 }}>
+    <button type="button" onClick={() => setShowPwd(v => !v)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, opacity: 0.5, padding: 2 }}>
       {showPwd ? '🙈' : '👁'}
     </button>
-  );
-
-  const inputStyle = (name) => ({
-    width:'100%', padding:'11px 12px', fontSize:14, borderRadius:9,
-    border:`1.5px solid ${focused===name ? T.blue : T.border}`,
-    background: focused===name ? T.bluePale : T.white,
-    color:T.textPrimary, outline:'none', boxSizing:'border-box',
-    transition:'border-color 0.15s, background 0.15s',
-    boxShadow: focused===name ? '0 0 0 3px rgba(30,91,184,0.12)' : 'none',
-  });
-
-  const lbl = (txt, req) => (
-    <label style={{ display:'block', fontSize:12, fontWeight:600, color:T.textPrimary, marginBottom:6 }}>
-      {txt}{req && <span style={{ color:T.orange }}> *</span>}
-    </label>
   );
 
   return (
     <>
       <BackLink onClick={onBack} />
 
-      {/* Étapes indicator */}
-      {step < 3 && (
-        <div style={{ display:'flex', alignItems:'center', marginBottom:28, gap:0 }}>
-          {['Informations', 'Mot de passe'].map((label, i) => {
-            const active = step === i+1;
-            const done = step > i+1;
-            return (
-              <div key={i} style={{ display:'flex', alignItems:'center', flex:1 }}>
-                <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:4 }}>
-                  <div style={{
-                    width:28, height:28, borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:700,
-                    background: done ? T.green : active ? T.orange : T.grayMid,
-                    color:'#fff', flexShrink:0,
-                  }}>{done ? '✓' : i+1}</div>
-                  <div style={{ fontSize:10, color: active ? T.navy : T.textMuted, fontWeight: active ? 600 : 400, whiteSpace:'nowrap' }}>{label}</div>
-                </div>
-                {i < 1 && <div style={{ flex:1, height:2, background: done ? T.green : T.grayMid, margin:'0 8px', marginBottom:16 }} />}
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Étape 1 — Informations */}
       {step === 1 && <>
-        <div style={{ marginBottom:22 }}>
-          <h2 style={{ fontSize:22, fontWeight:700, color:T.navy, margin:'0 0 6px', letterSpacing:'-0.02em' }}>Créer un compte</h2>
-          <p style={{ fontSize:13, color:T.textMuted, margin:0 }}>Renseignez vos informations personnelles.</p>
+        <div style={{ marginBottom: 24 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: T.textPrimary, margin: '0 0 6px', letterSpacing: '-0.02em' }}>Inscription</h2>
+          <p style={{ fontSize: 13, color: T.textMuted, margin: 0 }}>Enregistrez votre profil collaborateur.</p>
         </div>
 
-        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12, marginBottom:14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
           <div>
-            {lbl('Prénom', true)}
-            <input value={form.prenom} onChange={e=>set('prenom',e.target.value)} placeholder="Cheikh" style={inputStyle('prenom')} onFocus={()=>setFocused('prenom')} onBlur={()=>setFocused('')} />
+            <label style={S.label}>Prénom *</label>
+            <input value={form.prenom} onChange={e=>set('prenom',e.target.value)} placeholder="Cheikh" style={S.input} />
           </div>
           <div>
-            {lbl('Nom', true)}
-            <input value={form.nom} onChange={e=>set('nom',e.target.value)} placeholder="Ndiaye" style={inputStyle('nom')} onFocus={()=>setFocused('nom')} onBlur={()=>setFocused('')} />
+            <label style={S.label}>Nom *</label>
+            <input value={form.nom} onChange={e=>set('nom',e.target.value)} placeholder="Ndiaye" style={S.input} />
           </div>
         </div>
 
-        <div style={{ marginBottom:14 }}>
-          {lbl('Adresse e-mail', true)}
-          <input type="email" value={form.email} onChange={e=>set('email',e.target.value)} placeholder="prenom.nom@vicas.sn" style={inputStyle('email')} onFocus={()=>setFocused('email')} onBlur={()=>setFocused('')} />
+        <div style={S.formGroup}>
+          <label style={S.label}>Adresse e-mail professionnelle *</label>
+          <input type="email" value={form.email} onChange={e=>set('email',e.target.value)} placeholder="c.ndiaye@vicas.sn" style={S.input} />
         </div>
 
-        <div style={{ marginBottom:14 }}>
-          {lbl('Téléphone')}
-          <input type="tel" value={form.tel} onChange={e=>set('tel',e.target.value)} placeholder="+221 77 000 00 00" style={inputStyle('tel')} onFocus={()=>setFocused('tel')} onBlur={()=>setFocused('')} />
+        <div style={S.formGroup}>
+          <label style={S.label}>Téléphone portable</label>
+          <input type="tel" value={form.tel} onChange={e=>set('tel',e.target.value)} placeholder="+221 77..." style={S.input} />
         </div>
 
-        <div style={{ marginBottom:20 }}>
-          {lbl('Rôle', true)}
-          <select value={form.role} onChange={e=>set('role',e.target.value)} style={{ ...inputStyle('role'), padding:'11px 12px', appearance:'none', cursor:'pointer' }} onFocus={()=>setFocused('role')} onBlur={()=>setFocused('')}>
-            <option>Direction</option>
-            <option>Chef de chantier</option>
-            <option>Commercial</option>
+        <div style={S.formGroup}>
+          <label style={S.label}>Rôle de service *</label>
+          <select value={form.role} onChange={e=>set('role',e.target.value)} style={S.input}>
+            <option value="chef_chantier">Chef de chantier</option>
+            <option value="commercial">Commercial</option>
+            <option value="direction">Direction Générale</option>
           </select>
         </div>
 
         {error && <Alert type="error">{error}</Alert>}
 
-        <div style={{ background:T.orangeLight, border:`1px solid rgba(232,101,10,0.2)`, borderRadius:8, padding:'9px 12px', marginBottom:16, fontSize:12, color:'#8B3A06', lineHeight:1.5 }}>
-          ℹ️ La création de compte est soumise à validation par la Direction.
-        </div>
-
-        <Btn full onClick={nextStep}>Continuer →</Btn>
+        <button onClick={nextStep} style={{ ...S.btn("primary"), width: '100%', padding: '12px' }}>Continuer</button>
       </>}
 
-      {/* Étape 2 — Mot de passe */}
       {step === 2 && <>
-        <div style={{ marginBottom:22 }}>
-          <h2 style={{ fontSize:22, fontWeight:700, color:T.navy, margin:'0 0 6px', letterSpacing:'-0.02em' }}>Créer un mot de passe</h2>
-          <p style={{ fontSize:13, color:T.textMuted, margin:0 }}>Choisissez un mot de passe sécurisé.</p>
+        <div style={{ marginBottom: 24 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: T.textPrimary, margin: '0 0 6px', letterSpacing: '-0.02em' }}>Créer un mot de passe</h2>
+          <p style={{ fontSize: 13, color: T.textMuted, margin: 0 }}>Choisissez un mot de passe d'au moins 8 caractères.</p>
         </div>
 
-        <Field label="Mot de passe" name="pwd" type={showPwd?'text':'password'} value={pwd} onChange={e=>setPwd(e.target.value)} placeholder="••••••••" icon="🔒" focused={focused} onFocus={()=>setFocused('pwd')} onBlur={()=>setFocused('')} extra={eyeBtn} />
-
-        {/* Indicateurs de force */}
-        {pwd && (
-          <div style={{ marginTop:-10, marginBottom:16 }}>
-            <div style={{ display:'flex', gap:4, marginBottom:6 }}>
-              {[pwd.length>=8, /[A-Z]/.test(pwd), /[0-9]/.test(pwd), /[^A-Za-z0-9]/.test(pwd)].map((ok,i) => (
-                <div key={i} style={{ flex:1, height:4, borderRadius:2, background:ok?T.green:T.grayMid, transition:'background 0.3s' }} />
-              ))}
-            </div>
-            <div style={{ display:'flex', gap:12, flexWrap:'wrap' }}>
-              {[
-                { ok:pwd.length>=8,             lbl:'8 caractères min.' },
-                { ok:/[A-Z]/.test(pwd),         lbl:'Majuscule'         },
-                { ok:/[0-9]/.test(pwd),         lbl:'Chiffre'           },
-                { ok:/[^A-Za-z0-9]/.test(pwd),  lbl:'Symbole spécial'   },
-              ].map((r,i) => (
-                <span key={i} style={{ fontSize:11, color:r.ok ? T.green : T.textMuted, display:'flex', alignItems:'center', gap:3 }}>
-                  {r.ok ? '✅' : '○'} {r.lbl}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <Field label="Confirmer le mot de passe" name="confirm" type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="••••••••" icon="🔒" focused={focused} onFocus={()=>setFocused('confirm')} onBlur={()=>setFocused('')} />
-
-        {confirm && pwd !== confirm && (
-          <div style={{ fontSize:12, color:T.red, marginTop:-12, marginBottom:12 }}>⚠ Les mots de passe ne correspondent pas.</div>
-        )}
-        {confirm && pwd === confirm && (
-          <div style={{ fontSize:12, color:T.green, marginTop:-12, marginBottom:12 }}>✅ Les mots de passe correspondent.</div>
-        )}
+        <Field label="Mot de passe" name="pwd" type={showPwd?'text':'password'} value={pwd} onChange={e=>setPwd(e.target.value)} placeholder="••••••••" icon="🔒" extra={eyeBtn} />
+        <Field label="Confirmer le mot de passe" name="confirm" type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="••••••••" icon="🔒" />
 
         {error && <Alert type="error">{error}</Alert>}
 
-        <div style={{ display:'flex', gap:10 }}>
-          <Btn variant="secondary" onClick={() => setStep(1)}>← Retour</Btn>
-          <Btn full onClick={submit} disabled={loading}>
-            {loading ? <><Spinner /> Création…</> : 'Créer mon compte →'}
-          </Btn>
+        <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
+          <button onClick={() => setStep(1)} style={S.btn("outline")}>Retour</button>
+          <button onClick={submit} disabled={loading} style={{ ...S.btn("primary"), flex: 1 }}>
+            {loading ? <Spinner /> : "S'inscrire"}
+          </button>
         </div>
       </>}
 
-      {/* Étape 3 — Succès */}
       {step === 3 && (
-        <div style={{ textAlign:'center', padding:'24px 0' }}>
-          <div style={{ fontSize:52, marginBottom:16 }}>✅</div>
-          <h2 style={{ fontSize:22, fontWeight:700, color:T.navy, marginBottom:10 }}>Compte créé !</h2>
-          <p style={{ fontSize:14, color:T.textMuted, lineHeight:1.7, marginBottom:8 }}>
-            Votre demande pour <b>{form.prenom} {form.nom}</b> a bien été soumise.
+        <div style={{ textAlign: 'center', padding: '24px 0' }}>
+          <div style={{ fontSize: 40, marginBottom: 12 }}>⏳</div>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: T.textPrimary, marginBottom: 10 }}>Compte créé !</h2>
+          <p style={{ fontSize: 13, color: T.textMuted, lineHeight: 1.6, marginBottom: 20 }}>
+            Votre demande d'inscription a bien été transmise.<br />
+            Un administrateur de la <b>Direction VICAS</b> doit valider et activer votre accès avant votre première connexion.
           </p>
-          <div style={{ background:T.orangeLight, border:`1px solid rgba(232,101,10,0.2)`, borderRadius:8, padding:'10px 14px', fontSize:13, color:'#8B3A06', marginBottom:28, lineHeight:1.55 }}>
-            ⏳ Un administrateur doit valider votre compte avant que vous puissiez vous connecter. Vous recevrez un e-mail de confirmation.
-          </div>
-          <Btn full onClick={onBack}>← Retour à la connexion</Btn>
+          <button onClick={onBack} style={{ ...S.btn("primary"), width: '100%', padding: '12px' }}>Retour à la connexion</button>
         </div>
       )}
     </>
   );
 }
 
-// ─── COMPOSANT PRINCIPAL ─────────────────────────────────────────────────────
-
+// ─── COMPOSANT PRINCIPAL (DARK BENTO DESIGN) ──────────────────────────────────
 export default function Login({ onLogin }) {
-  const [vue, setVue] = useState('login'); // login | forgot | register
+  const [vue, setVue] = useState('login'); 
 
   return (
-    <div style={{ minHeight:'100vh', display:'flex', fontFamily:"'Inter', system-ui, sans-serif", background:T.bg }}>
-      <PanneauGauche />
+    <div style={{ 
+      minHeight: '100vh', 
+      display: 'flex', 
+      alignItems: 'center', 
+      justifyContent: 'center', 
+      background: T.bg,
+      position: 'relative',
+      overflow: 'hidden',
+      padding: '2rem 1rem'
+    }}>
+      {/* Sphères lumineuses d'ambiance pour l'effet néon */}
+      <div style={{ 
+        position: 'absolute', top: '15%', left: '10%', 
+        width: 350, height: 350, borderRadius: '50%', 
+        background: 'radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, rgba(59, 130, 246, 0) 70%)', 
+        pointerEvents: 'none', filter: 'blur(40px)', animation: 'pulseBlue 8s infinite alternate' 
+      }} />
+      <div style={{ 
+        position: 'absolute', bottom: '15%', right: '10%', 
+        width: 400, height: 400, borderRadius: '50%', 
+        background: 'radial-gradient(circle, rgba(249, 115, 22, 0.1) 0%, rgba(249, 115, 22, 0) 70%)', 
+        pointerEvents: 'none', filter: 'blur(50px)', animation: 'pulseOrange 8s infinite alternate' 
+      }} />
 
-      {/* Panneau droit */}
-      <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', padding:'2rem', overflowY:'auto' }}>
-        <div style={{ width:'100%', maxWidth:400, padding:'8px 0' }}>
-          {vue === 'login'    && <VueConnexion onLogin={onLogin} onForgot={() => setVue('forgot')} onRegister={() => setVue('register')} />}
-          {vue === 'forgot'   && <VueForgot    onBack={() => setVue('login')} />}
-          {vue === 'register' && <VueRegister  onBack={() => setVue('login')} />}
+      <style>{`
+        @keyframes pulseBlue {
+          0% { transform: translate(0, 0) scale(1); }
+          100% { transform: translate(40px, -20px) scale(1.1); }
+        }
+        @keyframes pulseOrange {
+          0% { transform: translate(0, 0) scale(1); }
+          100% { transform: translate(-30px, 30px) scale(1.15); }
+        }
+      `}</style>
 
-          <p style={{ fontSize:11, color:T.textMuted, textAlign:'center', marginTop:28, lineHeight:1.6 }}>
-            Accès réservé aux membres du Groupe VICAS.<br />
-            <a href="#" style={{ color:T.blue, textDecoration:'none' }}>Support</a>
-            {' · '}
-            <a href="#" style={{ color:T.blue, textDecoration:'none' }}>Confidentialité</a>
-          </p>
+      {/* Carte Glassmorphic Bento de connexion */}
+      <div style={{ 
+        width: '100%', 
+        maxWidth: 450, 
+        background: T.cardBg,
+        border: `1px solid ${T.border}`,
+        borderRadius: 24,
+        padding: '2.5rem 2rem',
+        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(59, 130, 246, 0.05)',
+        backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)',
+        zIndex: 10,
+        position: 'relative'
+      }}>
+        {/* En-tête de marque */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, marginBottom: 28 }}>
+          <div style={{ 
+            width: 38, height: 38, borderRadius: 10, 
+            background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)', 
+            display: 'flex', alignItems: 'center', justifyContent: 'center', 
+            fontSize: 18, fontWeight: 800, color: '#fff', 
+            boxShadow: '0 4px 14px rgba(249, 115, 22, 0.45)', flexShrink: 0 
+          }}>V</div>
+          <div>
+            <div style={{ fontWeight: 800, fontSize: 18, color: '#fff', letterSpacing: '-0.02em', lineHeight: 1 }}>VICAS</div>
+            <div style={{ fontSize: 10, color: T.orangeMid, fontWeight: 700, letterSpacing: '0.12em', marginTop: 2 }}>CRM</div>
+          </div>
         </div>
+
+        {vue === 'login'    && <VueConnexion onLogin={onLogin} onForgot={() => setVue('forgot')} onRegister={() => setVue('register')} />}
+        {vue === 'forgot'   && <VueForgot    onBack={() => setVue('login')} />}
+        {vue === 'register' && <VueRegister  onBack={() => setVue('login')} />}
+
+        <p style={{ fontSize: 11, color: T.textMuted, textAlign: 'center', marginTop: 24, lineHeight: 1.5 }}>
+          Espace sécurisé · Groupe VICAS S.A.R.L.<br />
+          Toutes les connexions sont auditées.
+        </p>
       </div>
     </div>
   );

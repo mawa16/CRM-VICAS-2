@@ -16,6 +16,7 @@ use App\Http\Controllers\UserController;
 
 // Routes publiques (pas besoin d'être connecté)
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register']);
 
 // Routes protégées (il faut être connecté)
 Route::middleware('auth:sanctum')->group(function () {
@@ -46,11 +47,11 @@ Route::middleware(['auth:sanctum', 'role:chef_chantier'])->group(function () {
 });
 Route::middleware(['auth:sanctum', 'role:direction,admin,chef_chantier'])->group(function () {
     Route::get('/chantiers/{chantier}/photos', [PhotoController::class, 'index']);
+    Route::delete('/photos/{photo}', [PhotoController::class, 'destroy']);
 });
 
 Route::middleware(['auth:sanctum', 'role:chef_chantier'])->group(function () {
     Route::post('/chantiers/{chantier}/photos', [PhotoController::class, 'store']);
-    Route::delete('/photos/{photo}', [PhotoController::class, 'destroy']);
 });
 Route::middleware(['auth:sanctum', 'role:direction,admin,chef_chantier'])->group(function () {
     Route::get('/chantiers/{chantier}/blocages', [BlocageController::class, 'index']);
@@ -66,11 +67,18 @@ Route::middleware(['auth:sanctum', 'role:direction,admin,chef_chantier'])->group
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::patch('/notifications/{notification}/lu', [NotificationController::class, 'markAsRead']);
+    Route::get('/photos', [PhotoController::class, 'globalIndex']);
 });
-Route::middleware(['auth:sanctum', 'role:direction,admin'])->group(function () {
+Route::middleware(['auth:sanctum', 'role:direction,admin,chef_chantier'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
 });
+Route::middleware(['auth:sanctum', 'role:admin,direction'])->group(function () {
+    Route::get('/users', [UserController::class, 'index']);
+});
 Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
-    Route::apiResource('users', UserController::class);
+    Route::post('/users', [UserController::class, 'store']);
+    Route::get('/users/{user}', [UserController::class, 'show']);
+    Route::put('/users/{user}', [UserController::class, 'update']);
+    Route::delete('/users/{user}', [UserController::class, 'destroy']);
     Route::patch('/users/{user}/toggle-active', [UserController::class, 'toggleActive']);
 });

@@ -45,6 +45,30 @@ class AuthController extends Controller
         ]);
     }
 
+    // Inscription
+    public function register(Request $request)
+    {
+        $request->validate([
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8',
+            'role'     => 'required|string|in:direction,commercial,chef_chantier'
+        ]);
+
+        $user = User::create([
+            'name'      => $request->name,
+            'email'     => $request->email,
+            'password'  => \Illuminate\Support\Facades\Hash::make($request->password),
+            'role'      => $request->role,
+            'is_active' => false // Attente de validation par l'admin
+        ]);
+
+        return response()->json([
+            'message' => 'Compte créé avec succès. En attente de validation.',
+            'user'    => $user
+        ], 201);
+    }
+
     // Déconnexion
     public function logout(Request $request)
     {

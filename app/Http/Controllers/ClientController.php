@@ -9,7 +9,7 @@ class ClientController extends Controller
 {
     public function index()
     {
-        return Client::with('contrats')->get();
+        return Client::with('contrats.chantiers')->get();
     }
 
     public function store(Request $request)

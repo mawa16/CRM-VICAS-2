@@ -10,7 +10,20 @@ class PhotoController extends Controller
 {
     public function index(Chantier $chantier)
     {
-        return $chantier->photos()->latest()->get();
+        $photos = $chantier->photos()->with('uploader')->latest()->get();
+        return $photos->map(function ($photo) {
+            $photo->auteur = $photo->uploader;
+            return $photo;
+        });
+    }
+
+    public function globalIndex()
+    {
+        $photos = Photo::with(['chantier', 'uploader'])->latest()->get();
+        return $photos->map(function ($photo) {
+            $photo->auteur = $photo->uploader;
+            return $photo;
+        });
     }
 
     public function store(Request $request, Chantier $chantier)

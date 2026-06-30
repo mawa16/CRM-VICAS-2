@@ -1,42 +1,44 @@
-// Design tokens — Groupe VICAS CRM — Thème Bleu & Orange
+// Design tokens — VICAS CRM Premium Mode Sombre & Clair
 export const T = {
-  // === PALETTE PRINCIPALE ===
-  // Bleu profond (primaire)
-  navy:        "#0F2B5B",   // Bleu marine foncé — sidebar, titres
-  navyMid:     "#1A3F7A",   // Bleu moyen
-  blue:        "#1E5BB8",   // Bleu vif — actions principales
-  blueLight:   "#D6E4F7",   // Bleu très clair — fonds actifs
-  bluePale:    "#EAF1FC",   // Bleu pâle — hover
-  
-  // Orange (accent)
-  orange:      "#E8650A",   // Orange vif — accent, CTA
-  orangeLight: "#FFF0E6",   // Orange très clair — fonds
-  orangeMid:   "#F89B52",   // Orange moyen — badges
-  amber:       "#F5A623",   // Ambre — warnings
+  // === PALETTE D'ACCENTS (VICAS BRAND) ===
+  blue:        "#2563eb",   // Bleu royal vif Vicas
+  blueDark:    "#1d4ed8",   // Bleu profond Vicas
+  blueLight:   "rgba(37, 99, 235, 0.12)", // Fond bleu translucide
+  bluePale:    "rgba(37, 99, 235, 0.05)",
 
-  // Couleurs utilitaires (réduites)
-  red:         "#D93025",
-  redLight:    "#FCEAEA",
-  green:       "#1E7D3A",
-  greenLight:  "#E4F5EA",
-  purple:      "#5C35B5",
-  purpleLight: "#EDEAFB",
-  coral:       "#E05040",
-  coralLight:  "#FDECEA",
+  orange:      "#f97316",   // Orange vif Vicas
+  orangeLight: "rgba(249, 115, 22, 0.12)",  // Fond orange translucide
+  orangeMid:   "#fb923c",
+  amber:       "#f59e0b",   // Warning jaune-orange
+  amberLight:  "rgba(245, 158, 11, 0.12)",
 
-  // Neutres
-  white:       "#FFFFFF",
-  bg:          "#F4F6FB",   // Fond général légèrement bleuté
-  grayLight:   "#EEF1F7",
-  grayMid:     "#C8CEDC",
-  border:      "#DDE3EE",
-  textPrimary: "#111827",
-  textMuted:   "#6B7A99",
+  // === STATUTS / UTILITAIRES ===
+  red:         "#ef4444",   // Rouge vif alerte
+  redLight:    "rgba(239, 68, 68, 0.15)",
+  green:       "#22c55e",   // Vert vif succès
+  greenLight:  "rgba(34, 197, 94, 0.15)",
+  purple:      "#a855f7",   // Violet type travaux
+  purpleLight: "rgba(168, 85, 247, 0.12)",
+  coral:       "#f43f5e",   // Rose-rouge
+  coralLight:  "rgba(244, 63, 94, 0.12)",
 
-  // Sidebar
-  sidebarBg:   "#0F2B5B",   // Bleu marine
-  sidebarHover:"#1A3F7A",   // Hover item
-  sidebarActive:"#1E5BB8",  // Actif item
-  sidebarText: "#C8D8F0",   // Texte sidebar
-  sidebarIcon: "#7FA5D6",   // Icône inactive
+  // === NEUTRES THÉMATISÉS (DYNAMIQUES PAR CSS VARIABLES) ===
+  white:       "var(--cardBg)",
+  bg:          "var(--bg)",   
+  cardBg:      "var(--cardBg)", 
+  modalBg:     "var(--modalBg)",
+  columnBg:    "var(--columnBg)",
+  headerBg:    "var(--headerBg)",  
+  sidebarBg:   "var(--sidebarBg)",   
+  border:      "var(--border)", 
+  textPrimary: "var(--textPrimary)",   
+  textSecondary:"var(--textSecondary)",  
+  textMuted:   "var(--textMuted)",   
+
+  // === NAVIGATION ACCÈS DYNAMIQUES ===
+  sidebarActive: "linear-gradient(90deg, #1d4ed8 0%, #1e40af 100%)",
+  sidebarText:   "var(--sidebarText)",
+  gray:          "#475569",
+  grayLight:     "var(--border)",
+  grayMid:       "var(--border)",
 };
