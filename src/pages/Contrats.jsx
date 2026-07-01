@@ -19,6 +19,7 @@ export default function Contrats() {
   const [reference, setReference] = useState("");
   const [description, setDescription] = useState("");
   const [montant, setMontant] = useState("");
+  const [banque, setBanque] = useState("");
   const [dateDebut, setDateDebut] = useState("");
   const [dateFin, setDateFin] = useState("");
   const [clientId, setClientId] = useState("");
@@ -56,6 +57,7 @@ export default function Contrats() {
     setReference("");
     setDescription("");
     setMontant("");
+    setBanque("");
     setDateDebut("");
     setDateFin("");
     setClientId(clients[0]?.id || "");
@@ -68,6 +70,7 @@ export default function Contrats() {
     setReference(c.reference);
     setDescription(c.description || "");
     setMontant(c.montant);
+    setBanque(c.banque || "");
     setDateDebut(c.date_debut);
     setDateFin(c.date_fin);
     setClientId(c.client_id);
@@ -94,6 +97,7 @@ export default function Contrats() {
       formData.append('reference', reference);
       formData.append('description', description);
       formData.append('montant', Number(montant));
+      formData.append('banque', banque);
       formData.append('date_debut', dateDebut);
       formData.append('date_fin', dateFin);
       formData.append('client_id', Number(clientId));
@@ -155,6 +159,9 @@ export default function Contrats() {
   const filteredContrats = contrats.filter(c => 
     c.reference.toLowerCase().includes(search.toLowerCase()) ||
     (c.client?.entreprise && c.client.entreprise.toLowerCase().includes(search.toLowerCase())) ||
+    (c.client?.nom && c.client.nom.toLowerCase().includes(search.toLowerCase())) ||
+    (c.client?.prenom && c.client.prenom.toLowerCase().includes(search.toLowerCase())) ||
+    (c.banque && c.banque.toLowerCase().includes(search.toLowerCase())) ||
     (c.description && c.description.toLowerCase().includes(search.toLowerCase()))
   );
 
@@ -201,17 +208,17 @@ export default function Contrats() {
           <div style={S.metricValue}>
             {formatFCFA(totalVolume)} <span style={{ fontSize: 13, color: T.orangeMid }}>FCFA</span>
           </div>
-          <div style={S.metricSub}>Montant cumulé de l'ensemble des contrats</div>
+          <div style={S.metricSub}>Montant cumulé de l'ensemble des marchés</div>
         </div>
         <div style={{ ...S.metric, borderTop: `3.5px solid ${T.green}` }} className="bento-card">
-          <div style={S.metricLabel}>Contrats sous exécution</div>
+          <div style={S.metricLabel}>Marchés sous exécution</div>
           <div style={S.metricValue}>{activeContractsCount} actifs</div>
           <div style={S.metricSub}>Marchés n'ayant pas atteint leur date d'échéance</div>
         </div>
         <div style={{ ...S.metric, borderTop: `3.5px solid ${T.purple}` }} className="bento-card">
           <div style={S.metricLabel}>Nombre total d'engagements</div>
           <div style={S.metricValue}>{contrats.length} enregistrés</div>
-          <div style={S.metricSub}>Total historique des contrats du CRM</div>
+          <div style={S.metricSub}>Total historique des marchés du CRM</div>
         </div>
       </div>
 
@@ -219,7 +226,7 @@ export default function Contrats() {
       <div style={{ display: 'flex', gap: 12, marginBottom: '1.25rem', alignItems: 'center' }}>
         <input 
           style={{ ...S.input, width: 280 }} 
-          placeholder="🔍 Rechercher par réf, client, objet..."
+          placeholder="🔍 Rechercher par réf, maître d'ouvrage, banque..."
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
@@ -230,9 +237,10 @@ export default function Contrats() {
         <table style={S.table}>
           <thead>
             <tr>
-              <th style={S.th}>Référence</th>
-              <th style={S.th}>Client</th>
-              <th style={S.th}>Montant engagé</th>
+              <th style={S.th}>Référence du marché</th>
+              <th style={S.th}>Maître d'Ouvrage</th>
+              <th style={S.th}>Montant de départ</th>
+              <th style={S.th}>Banque domiciliation</th>
               <th style={S.th}>Période d'exécution</th>
               <th style={S.th}>Contrat scanné</th>
               <th style={S.th}>Statut</th>
@@ -245,8 +253,9 @@ export default function Contrats() {
               return (
                 <tr key={c.id}>
                   <td style={{ ...S.td, fontWeight: 700, color: T.textPrimary }}>{c.reference}</td>
-                  <td style={S.td}>{c.client?.entreprise || 'Client particulier'}</td>
+                  <td style={S.td}>{c.client?.entreprise || `${c.client?.prenom} ${c.client?.nom}`}</td>
                   <td style={{ ...S.td, fontWeight: 700, color: T.orange }}>{formatFCFA(c.montant)} F</td>
+                  <td style={{ ...S.td, fontWeight: 500, color: T.textSecondary }}>{c.banque || '-'}</td>
                   <td style={S.td}>
                     du {new Date(c.date_debut).toLocaleDateString('fr-FR')} au {new Date(c.date_fin).toLocaleDateString('fr-FR')}
                   </td>
@@ -302,8 +311,8 @@ export default function Contrats() {
             })}
             {filteredContrats.length === 0 && (
               <tr>
-                <td colSpan={canModify ? 7 : 6} style={{ ...S.td, textAlign: 'center', padding: '2rem', color: T.textMuted }}>
-                  Aucun contrat trouvé.
+                <td colSpan={canModify ? 8 : 7} style={{ ...S.td, textAlign: 'center', padding: '2rem', color: T.textMuted }}>
+                  Aucun marché trouvé.
                 </td>
               </tr>
             )}
@@ -319,17 +328,17 @@ export default function Contrats() {
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
               <h3 style={{ fontSize: 18, fontWeight: 700, color: T.textPrimary, margin: 0 }}>
-                {editingContrat ? "Modifier le contrat" : "Enregistrer un nouveau contrat"}
+                {editingContrat ? "Modifier le marché" : "Enregistrer un nouveau marché"}
               </h3>
               <button onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: 18, cursor: 'pointer', color: T.textMuted }}>×</button>
             </div>
 
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div style={S.formGroup}>
-                <label style={S.label}>Référence du contrat *</label>
+                <label style={S.label}>Référence du marché (ex: S0717/23) *</label>
                 <input 
                   style={S.input} 
-                  placeholder="Ex: CONT-2026-001" 
+                  placeholder="Ex: S0717/23" 
                   value={reference}
                   onChange={e => setReference(e.target.value)}
                   required
@@ -337,30 +346,41 @@ export default function Contrats() {
               </div>
 
               <div style={S.formGroup}>
-                <label style={S.label}>Client associé *</label>
+                <label style={S.label}>Maître d'Ouvrage (Client) *</label>
                 <select 
                   style={{ ...S.input, background: T.modalBg }}
                   value={clientId}
                   onChange={e => setClientId(e.target.value)}
                   required
                 >
-                  <option value="" disabled>Sélectionner un client...</option>
+                  <option value="" disabled>Sélectionner un maître d'ouvrage...</option>
                   {clients.map(cl => (
                     <option key={cl.id} value={cl.id}>{cl.entreprise || `${cl.prenom} ${cl.nom}`}</option>
                   ))}
                 </select>
               </div>
 
-              <div style={S.formGroup}>
-                <label style={S.label}>Montant du budget engagé (FCFA) *</label>
-                <input 
-                  type="number"
-                  style={S.input} 
-                  placeholder="Ex: 45000000" 
-                  value={montant}
-                  onChange={e => setMontant(e.target.value)}
-                  required
-                />
+              <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 12 }}>
+                <div style={S.formGroup}>
+                  <label style={S.label}>Montant de départ du Marché (FCFA) *</label>
+                  <input 
+                    type="number"
+                    style={S.input} 
+                    placeholder="Ex: 254620400" 
+                    value={montant}
+                    onChange={e => setMontant(e.target.value)}
+                    required
+                  />
+                </div>
+                <div style={S.formGroup}>
+                  <label style={S.label}>Banque de domiciliation</label>
+                  <input 
+                    style={S.input} 
+                    placeholder="Ex: CBAO, SGBS" 
+                    value={banque}
+                    onChange={e => setBanque(e.target.value)}
+                  />
+                </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -387,7 +407,7 @@ export default function Contrats() {
               </div>
 
               <div style={S.formGroup}>
-                <label style={S.label}>Contrat scanné (PDF ou Image/Photo)</label>
+                <label style={S.label}>Marché scanné / Scan du contrat (PDF ou Image/Photo)</label>
                 <input 
                   type="file" 
                   accept="application/pdf,image/*"
@@ -396,13 +416,13 @@ export default function Contrats() {
                 />
                 {editingContrat?.pdf_path && (
                   <div style={{ fontSize: 11, color: T.green, marginTop: 4 }}>
-                    ✓ Un document de contrat (PDF/Image) est déjà enregistré. Choisissez-en un autre pour le remplacer.
+                    ✓ Un document scanné est déjà enregistré. Choisissez-en un autre pour le remplacer.
                   </div>
                 )}
               </div>
 
               <div style={S.formGroup}>
-                <label style={S.label}>Description / Objet du marché (optionnel)</label>
+                <label style={S.label}>Objet du marché (optionnel)</label>
                 <textarea 
                   style={{ ...S.input, height: 60, resize: 'none' }}
                   placeholder="Décrivez l'objet du marché..."
@@ -416,7 +436,7 @@ export default function Contrats() {
                   Annuler
                 </button>
                 <button type="submit" disabled={uploading} style={{ ...S.btn("primary"), flex: 1 }}>
-                  {uploading ? "Enregistrement..." : (editingContrat ? "Enregistrer" : "Créer le contrat")}
+                  {uploading ? "Enregistrement..." : (editingContrat ? "Enregistrer" : "Créer le marché")}
                 </button>
               </div>
             </form>

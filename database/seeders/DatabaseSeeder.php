@@ -96,6 +96,7 @@ class DatabaseSeeder extends Seeder
             ['nom' => 'ADM', 'prenom' => 'Agence Développement', 'email' => 'adm@adm.sn', 'telephone' => '+221 33 889 00 00', 'entreprise' => 'ADM', 'adresse' => 'Almadies, Dakar'],
             ['nom' => 'SONES', 'prenom' => 'Société Eaux', 'email' => 'sones@sones.sn', 'telephone' => '+221 33 839 00 00', 'entreprise' => 'SONES', 'adresse' => 'Hann, Dakar'],
             ['nom' => 'Thiès', 'prenom' => 'Conseil Régional', 'email' => 'crt@thies.sn', 'telephone' => '+221 33 951 00 00', 'entreprise' => 'Conseil Thiès', 'adresse' => 'Centre ville, Thiès'],
+            ['nom' => 'AGEROUTE', 'prenom' => 'Agence de Gestion des Routes', 'email' => 'contact@ageroute.sn', 'telephone' => '+221 33 869 07 07', 'entreprise' => 'AGEROUTE', 'adresse' => 'Rue F, Point E, Dakar'],
         ];
 
         $clients = [];
@@ -106,12 +107,13 @@ class DatabaseSeeder extends Seeder
 
         // 4. Create Contrats
         $contratsData = [
-            ['reference' => 'CONT-2024-001', 'description' => 'Marché assainissement Pikine', 'montant' => 45000000.00, 'date_debut' => '2024-11-01', 'date_fin' => '2025-03-15', 'statut' => 'en_cours', 'client_id' => $clients['ONAS']->id],
-            ['reference' => 'CONT-2024-002', 'description' => 'Ouvrage d\'évacuation Guédiawaye', 'montant' => 62000000.00, 'date_debut' => '2024-12-15', 'date_fin' => '2025-04-28', 'statut' => 'en_cours', 'client_id' => $clients['ONAS']->id],
-            ['reference' => 'CONT-2025-001', 'description' => 'Curage collecteur Dakar Plateau', 'montant' => 18500000.00, 'date_debut' => '2025-02-01', 'date_fin' => '2025-06-10', 'statut' => 'en_cours', 'client_id' => $clients['Dakar']->id],
-            ['reference' => 'CONT-2025-002', 'description' => 'Chambre de visite Rufisque', 'montant' => 92000000.00, 'date_debut' => '2025-01-10', 'date_fin' => '2025-05-20', 'statut' => 'termine', 'client_id' => $clients['ADM']->id],
-            ['reference' => 'CONT-2025-003', 'description' => 'Extension réseau Mbao', 'montant' => 38000000.00, 'date_debut' => '2025-03-05', 'date_fin' => '2025-07-30', 'statut' => 'en_cours', 'client_id' => $clients['SONES']->id],
-            ['reference' => 'CONT-2025-004', 'description' => 'Réhabilitation ouvrage Thiès', 'montant' => 27000000.00, 'date_debut' => '2025-02-20', 'date_fin' => '2025-08-15', 'statut' => 'en_cours', 'client_id' => $clients['Thiès']->id],
+            ['reference' => 'CONT-2024-001', 'description' => 'Marché assainissement Pikine', 'montant' => 45000000.00, 'banque' => 'SGBS', 'date_debut' => '2024-11-01', 'date_fin' => '2025-03-15', 'statut' => 'en_cours', 'client_id' => $clients['ONAS']->id],
+            ['reference' => 'CONT-2024-002', 'description' => 'Ouvrage d\'évacuation Guédiawaye', 'montant' => 62000000.00, 'banque' => 'CBAO', 'date_debut' => '2024-12-15', 'date_fin' => '2025-04-28', 'statut' => 'en_cours', 'client_id' => $clients['ONAS']->id],
+            ['reference' => 'CONT-2025-001', 'description' => 'Curage collecteur Dakar Plateau', 'montant' => 18500000.00, 'banque' => 'BICIS', 'date_debut' => '2025-02-01', 'date_fin' => '2025-06-10', 'statut' => 'en_cours', 'client_id' => $clients['Dakar']->id],
+            ['reference' => 'CONT-2025-002', 'description' => 'Chambre de visite Rufisque', 'montant' => 92000000.00, 'banque' => 'CBAO', 'date_debut' => '2025-01-10', 'date_fin' => '2025-05-20', 'statut' => 'termine', 'client_id' => $clients['ADM']->id],
+            ['reference' => 'CONT-2025-003', 'description' => 'Extension réseau Mbao', 'montant' => 38000000.00, 'banque' => 'BNDA', 'date_debut' => '2025-03-05', 'date_fin' => '2025-07-30', 'statut' => 'en_cours', 'client_id' => $clients['SONES']->id],
+            ['reference' => 'CONT-2025-004', 'description' => 'Réhabilitation ouvrage Thiès', 'montant' => 27000000.00, 'banque' => 'CBAO', 'date_debut' => '2025-02-20', 'date_fin' => '2025-08-15', 'statut' => 'en_cours', 'client_id' => $clients['Thiès']->id],
+            ['reference' => 'S0717/23', 'description' => 'Services de surveillance et de maintenance des stations de pompage situées au KM 14 sur la route nationale N°1 (RN1) et au Canal 4 sur l\'avenue Cheikh Anta DIOP. Lot 1 KM 14 sur la RN1 ; Lot 2 Canal 4 sur Cheikh Anta DIOP.', 'montant' => 254620400.00, 'banque' => 'CBAO', 'date_debut' => '2024-10-01', 'date_fin' => '2025-10-01', 'statut' => 'en_cours', 'client_id' => $clients['AGEROUTE']->id],
         ];
 
         $contrats = [];
