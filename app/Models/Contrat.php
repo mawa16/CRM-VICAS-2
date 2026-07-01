@@ -9,7 +9,7 @@ class Contrat extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['reference', 'description', 'montant', 'date_debut', 'date_fin', 'statut', 'client_id', 'created_by'];
+    protected $fillable = ['reference', 'description', 'montant', 'date_debut', 'date_fin', 'statut', 'client_id', 'created_by', 'pdf_path'];
 
     public function client()
     {

@@ -34,7 +34,12 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
-        $user->update($request->only(['name', 'email', 'role']));
+        $data = $request->only(['name', 'email', 'role']);
+        if ($request->has('password') && !empty($request->password)) {
+            $request->validate(['password' => 'required|min:6']);
+            $data['password'] = bcrypt($request->password);
+        }
+        $user->update($data);
 
         return $user;
     }

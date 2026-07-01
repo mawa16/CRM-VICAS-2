@@ -23,6 +23,11 @@ export default function Contrats() {
   const [dateFin, setDateFin] = useState("");
   const [clientId, setClientId] = useState("");
 
+  // Document States
+  const [pdfFile, setPdfFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [viewPdfUrl, setViewPdfUrl] = useState(null);
+
   const user = JSON.parse(localStorage.getItem('user') || '{}') || {};
   const canModify = ['admin', 'direction', 'commercial'].includes(user.role);
 
@@ -54,6 +59,7 @@ export default function Contrats() {
     setDateDebut("");
     setDateFin("");
     setClientId(clients[0]?.id || "");
+    setPdfFile(null);
     setIsModalOpen(true);
   }
 
@@ -65,6 +71,7 @@ export default function Contrats() {
     setDateDebut(c.date_debut);
     setDateFin(c.date_fin);
     setClientId(c.client_id);
+    setPdfFile(null);
     setIsModalOpen(true);
   }
 
@@ -80,27 +87,56 @@ export default function Contrats() {
       return;
     }
 
-    const payload = {
-      reference,
-      description,
-      montant: Number(montant),
-      date_debut: dateDebut,
-      date_fin: dateFin,
-      client_id: Number(clientId)
-    };
-
+    setUploading(true);
     try {
-      if (editingContrat) {
-        await api.put(`/contrats/${editingContrat.id}`, payload);
-        alert("Contrat modifié avec succès !");
-      } else {
-        await api.post('/contrats', payload);
-        alert("Contrat créé avec succès !");
+      const token = localStorage.getItem('token');
+      const formData = new FormData();
+      formData.append('reference', reference);
+      formData.append('description', description);
+      formData.append('montant', Number(montant));
+      formData.append('date_debut', dateDebut);
+      formData.append('date_fin', dateFin);
+      formData.append('client_id', Number(clientId));
+      
+      if (pdfFile) {
+        formData.append('document', pdfFile);
       }
+
+      let response;
+      if (editingContrat) {
+        formData.append('_method', 'PUT');
+        response = await fetch(`http://localhost:8000/api/contrats/${editingContrat.id}`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/json'
+          },
+          body: formData
+        });
+      } else {
+        response = await fetch(`http://localhost:8000/api/contrats`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/json'
+          },
+          body: formData
+        });
+      }
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.message || `Erreur serveur: ${response.status}`);
+      }
+
+      alert(editingContrat ? "Contrat modifié avec succès !" : "Contrat créé avec succès !");
       setIsModalOpen(false);
+      setPdfFile(null);
       loadData();
     } catch (err) {
       alert("Erreur lors de la sauvegarde: " + err.message);
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -125,6 +161,13 @@ export default function Contrats() {
   // Stats Calculations
   const totalVolume = contrats.reduce((sum, c) => sum + Number(c.montant || 0), 0);
   const activeContractsCount = contrats.filter(c => new Date(c.date_fin) > new Date()).length;
+
+  const isImage = viewPdfUrl && (
+    viewPdfUrl.toLowerCase().endsWith('.png') ||
+    viewPdfUrl.toLowerCase().endsWith('.jpg') ||
+    viewPdfUrl.toLowerCase().endsWith('.jpeg') ||
+    viewPdfUrl.toLowerCase().endsWith('.gif')
+  );
 
   if (loading) {
     return (
@@ -191,6 +234,7 @@ export default function Contrats() {
               <th style={S.th}>Client</th>
               <th style={S.th}>Montant engagé</th>
               <th style={S.th}>Période d'exécution</th>
+              <th style={S.th}>Contrat scanné</th>
               <th style={S.th}>Statut</th>
               {canModify && <th style={{ ...S.th, textAlign: 'right' }}>Actions</th>}
             </tr>
@@ -207,6 +251,29 @@ export default function Contrats() {
                     du {new Date(c.date_debut).toLocaleDateString('fr-FR')} au {new Date(c.date_fin).toLocaleDateString('fr-FR')}
                   </td>
                   <td style={S.td}>
+                    {c.pdf_path ? (
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button 
+                          onClick={() => setViewPdfUrl(`http://localhost:8000/storage/${c.pdf_path}`)}
+                          style={{ background: 'rgba(59,130,246,0.06)', border: `1px solid ${T.blue}40`, color: T.blue, padding: '4px 8px', borderRadius: 6, cursor: 'pointer', fontSize: 10, fontWeight: 600 }}
+                        >
+                          Visualiser
+                        </button>
+                        <a 
+                          href={`http://localhost:8000/storage/${c.pdf_path}`}
+                          download
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{ background: 'rgba(249,115,22,0.06)', border: `1px solid ${T.orange}40`, color: T.orange, padding: '4px 8px', borderRadius: 6, cursor: 'pointer', fontSize: 10, fontWeight: 600, textDecoration: 'none' }}
+                        >
+                          Télécharger
+                        </a>
+                      </div>
+                    ) : (
+                      <span style={{ fontSize: 11, color: T.textMuted }}>Aucun fichier</span>
+                    )}
+                  </td>
+                  <td style={S.td}>
                     <span style={S.badge(
                       isActive ? T.green : T.gray,
                       isActive ? T.greenLight : 'rgba(71,85,105,0.06)'
@@ -220,13 +287,13 @@ export default function Contrats() {
                         onClick={() => openEditModal(c)}
                         style={{ background: 'none', border: 'none', color: T.blue, marginRight: 12, cursor: 'pointer', fontWeight: 600, fontSize: 12 }}
                       >
-                        ✏️ Modifier
+                        Modifier
                       </button>
                       <button 
                         onClick={() => handleDelete(c.id)}
                         style={{ background: 'none', border: 'none', color: T.red, cursor: 'pointer', fontWeight: 600, fontSize: 12 }}
                       >
-                        🗑️ Supprimer
+                        Supprimer
                       </button>
                     </td>
                   )}
@@ -235,7 +302,7 @@ export default function Contrats() {
             })}
             {filteredContrats.length === 0 && (
               <tr>
-                <td colSpan={canModify ? 6 : 5} style={{ ...S.td, textAlign: 'center', padding: '2rem', color: T.textMuted }}>
+                <td colSpan={canModify ? 7 : 6} style={{ ...S.td, textAlign: 'center', padding: '2rem', color: T.textMuted }}>
                   Aucun contrat trouvé.
                 </td>
               </tr>
@@ -252,7 +319,7 @@ export default function Contrats() {
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
               <h3 style={{ fontSize: 18, fontWeight: 700, color: T.textPrimary, margin: 0 }}>
-                {editingContrat ? "📝 Modifier le contrat" : "➕ Enregistrer un nouveau contrat"}
+                {editingContrat ? "Modifier le contrat" : "Enregistrer un nouveau contrat"}
               </h3>
               <button onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: 18, cursor: 'pointer', color: T.textMuted }}>×</button>
             </div>
@@ -320,6 +387,21 @@ export default function Contrats() {
               </div>
 
               <div style={S.formGroup}>
+                <label style={S.label}>Contrat scanné (PDF ou Image/Photo)</label>
+                <input 
+                  type="file" 
+                  accept="application/pdf,image/*"
+                  onChange={e => setPdfFile(e.target.files[0])}
+                  style={S.input}
+                />
+                {editingContrat?.pdf_path && (
+                  <div style={{ fontSize: 11, color: T.green, marginTop: 4 }}>
+                    ✓ Un document de contrat (PDF/Image) est déjà enregistré. Choisissez-en un autre pour le remplacer.
+                  </div>
+                )}
+              </div>
+
+              <div style={S.formGroup}>
                 <label style={S.label}>Description / Objet du marché (optionnel)</label>
                 <textarea 
                   style={{ ...S.input, height: 60, resize: 'none' }}
@@ -330,14 +412,41 @@ export default function Contrats() {
               </div>
 
               <div style={{ display: 'flex', gap: 12, marginTop: 10 }}>
-                <button type="button" onClick={() => setIsModalOpen(false)} style={{ ...S.btn("outline"), flex: 1 }}>
+                <button type="button" onClick={() => setIsModalOpen(false)} disabled={uploading} style={{ ...S.btn("outline"), flex: 1 }}>
                   Annuler
                 </button>
-                <button type="submit" style={{ ...S.btn("primary"), flex: 1 }}>
-                  {editingContrat ? "Enregistrer" : "Créer le contrat"}
+                <button type="submit" disabled={uploading} style={{ ...S.btn("primary"), flex: 1 }}>
+                  {uploading ? "Enregistrement..." : (editingContrat ? "Enregistrer" : "Créer le contrat")}
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* PDF Visualization Modal */}
+      {viewPdfUrl && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15,23,42,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 24 }}>
+          <div style={{ background: T.modalBg, borderRadius: 16, width: '100%', height: '90%', maxWidth: 900, display: 'flex', flexDirection: 'column', overflow: 'hidden', border: `1px solid ${T.border}`, boxShadow: '0 20px 50px rgba(0,0,0,0.3)', animation: 'fadeIn 0.2s ease-out' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', borderBottom: `1px solid ${T.border}` }}>
+              <h3 style={{ fontSize: 16, fontWeight: 700, color: T.textPrimary, margin: 0 }}>Visualisation du document contrat</h3>
+              <button onClick={() => setViewPdfUrl(null)} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: T.textMuted }}>×</button>
+            </div>
+            <div style={{ flex: 1, background: isImage ? '#0f172a' : '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'auto', padding: 16 }}>
+              {isImage ? (
+                <img 
+                  src={viewPdfUrl} 
+                  alt="Scan Contrat" 
+                  style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: 8, boxShadow: '0 8px 30px rgba(0,0,0,0.5)' }} 
+                />
+              ) : (
+                <iframe 
+                  src={viewPdfUrl} 
+                  title="Contrat PDF" 
+                  style={{ width: '100%', height: '100%', border: 'none' }}
+                />
+              )}
+            </div>
           </div>
         </div>
       )}

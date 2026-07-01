@@ -45,7 +45,7 @@ export default function Sidebar() {
       return t.to === '/utilisateurs' || t.to === '/parametres';
     }
     if (role === 'commercial') {
-      return t.to === '/clients' || t.to === '/contrats' || t.to === '/galerie';
+      return t.to === '/clients' || t.to === '/contrats';
     }
     if (t.to === '/utilisateurs') return role === 'direction';
     if (t.to === '/parametres') return role === 'direction';

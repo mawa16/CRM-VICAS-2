@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { T } from '../styles/tokens';
 import { S } from '../styles/shared';
 import { api } from '../utils/api';
@@ -97,7 +98,7 @@ export default function Rapports() {
                     </td>
                     <td style={S.td}>
                       <div style={{ display: "flex", gap: 6 }}>
-                        <a href={`/chantiers/${c.id}`} style={{ ...S.btn("outline"), textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Consulter</a>
+                        <Link to={`/chantiers/${c.id}`} style={{ ...S.btn("outline"), textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Consulter</Link>
                       </div>
                     </td>
                   </tr>

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import Login from './pages/Login';
 import { S } from './styles/shared';
@@ -19,6 +19,7 @@ import Utilisateurs from './pages/Utilisateurs';
 import Parametres from './pages/Parametres';
 
 function UserMenu({ user, onLogout }) {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -128,11 +129,11 @@ function UserMenu({ user, onLogout }) {
 
           {/* Items menu */}
           {[
-            { icon: '👤', label: 'Mon profil',       action: null  },
-            { icon: '⚙️', label: 'Paramètres',       action: null  },
-            { icon: '🔔', label: 'Notifications',    action: null  },
+            { icon: '👤', label: 'Mon profil',       action: () => navigate('/parametres')  },
+            { icon: '⚙️', label: 'Paramètres',       action: () => navigate('/parametres')  },
+            { icon: '🔔', label: 'Notifications',    action: () => navigate('/alertes')  },
           ].map((item, i) => (
-            <button key={i} onClick={() => setOpen(false)} style={{
+            <button key={i} onClick={() => { setOpen(false); if (item.action) item.action(); }} style={{
               width: '100%', display: 'flex', alignItems: 'center', gap: 10,
               padding: '10px 16px', background: 'none', border: 'none',
               fontSize: 13, color: T.textPrimary, cursor: 'pointer', textAlign: 'left',

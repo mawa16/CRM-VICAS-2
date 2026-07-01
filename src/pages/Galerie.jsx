@@ -226,12 +226,24 @@ export default function Galerie() {
               <div style={{ display: 'flex', gap: 8 }}>
                 {(user.role === 'direction' || user.role === 'admin' || (user.role === 'chef_chantier' && Number(selectedPhoto.uploaded_by) === Number(user.id))) && (
                   <button 
-                    onClick={() => handleDeletePhoto(selectedPhoto.id)}
+                    onClick={() => {
+                      handleDeletePhoto(selectedPhoto.id);
+                      setSelectedPhoto(null);
+                    }}
                     style={{ ...S.btn("outline"), color: T.red, borderColor: T.red }}
                   >
                     Supprimer
                   </button>
                 )}
+                <a 
+                  href={formatPhotoUrl(selectedPhoto.url)}
+                  download={`photo_vicas_${selectedPhoto.id}.jpg`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ ...S.btn("outline"), textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  Télécharger
+                </a>
                 <button 
                   onClick={() => {
                     setSelectedPhoto(null);

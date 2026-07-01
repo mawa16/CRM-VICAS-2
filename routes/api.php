@@ -82,3 +82,56 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::delete('/users/{user}', [UserController::class, 'destroy']);
     Route::patch('/users/{user}/toggle-active', [UserController::class, 'toggleActive']);
 });
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/types-travaux', function () {
+        $path = storage_path('app/types_travaux.json');
+        if (!file_exists($path)) {
+            $initial = ["Construction", "Curage", "Pose réseaux", "Génie civil", "Réhabilitation"];
+            file_put_contents($path, json_encode($initial, JSON_PRETTY_PRINT));
+        }
+        return response()->json(json_decode(file_get_contents($path)));
+    });
+});
+
+Route::middleware(['auth:sanctum', 'role:admin,direction'])->group(function () {
+    Route::post('/types-travaux', function (Illuminate\Http\Request $request) {
+        $request->validate(['nom' => 'required|string']);
+        $path = storage_path('app/types_travaux.json');
+        $types = file_exists($path) ? json_decode(file_get_contents($path), true) : ["Construction", "Curage", "Pose réseaux", "Génie civil", "Réhabilitation"];
+        if (!in_array($request->nom, $types)) {
+            $types[] = $request->nom;
+            file_put_contents($path, json_encode($types, JSON_PRETTY_PRINT));
+        }
+        return response()->json($types);
+    });
+
+    Route::put('/types-travaux', function (Illuminate\Http\Request $request) {
+        $request->validate([
+            'ancien' => 'required|string',
+            'nouveau' => 'required|string'
+        ]);
+        $path = storage_path('app/types_travaux.json');
+        $types = file_exists($path) ? json_decode(file_get_contents($path), true) : ["Construction", "Curage", "Pose réseaux", "Génie civil", "Réhabilitation"];
+        $key = array_search($request->ancien, $types);
+        if ($key !== false) {
+            $types[$key] = $request->nouveau;
+            file_put_contents($path, json_encode($types, JSON_PRETTY_PRINT));
+        }
+        return response()->json($types);
+    });
+
+    Route::delete('/types-travaux', function (Illuminate\Http\Request $request) {
+        $request->validate(['nom' => 'required|string']);
+        $path = storage_path('app/types_travaux.json');
+        $types = file_exists($path) ? json_decode(file_get_contents($path), true) : ["Construction", "Curage", "Pose réseaux", "Génie civil", "Réhabilitation"];
+        $key = array_search($request->nom, $types);
+        if ($key !== false) {
+            $keyIndex = array_search($request->nom, $types);
+            unset($types[$keyIndex]);
+            $types = array_values($types);
+            file_put_contents($path, json_encode($types, JSON_PRETTY_PRINT));
+        }
+        return response()->json($types);
+    });
+});

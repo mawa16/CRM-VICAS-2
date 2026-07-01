@@ -52,6 +52,9 @@ export default function ChantierDetail() {
   // Before/After slider position (0-100)
   const [sliderPos, setSliderPos] = useState(50);
 
+  const [selectedPhoto, setSelectedPhoto] = useState(null);
+  const [typesList, setTypesList] = useState([]);
+
   // Authenticated user
   const user = JSON.parse(localStorage.getItem('user') || '{}');
   const isChef = user.role === 'chef_chantier';
@@ -74,12 +77,19 @@ export default function ChantierDetail() {
 
   async function openEditModal() {
     try {
-      const [uData, cData] = await Promise.all([
+      const [uData, cData, tData] = await Promise.all([
         api.get('/users').catch(() => []),
-        api.get('/contrats').catch(() => [])
+        api.get('/contrats').catch(() => []),
+        api.get('/types-travaux').catch(() => [])
       ]);
       setUsersList((uData || []).filter(u => u.role === 'chef_chantier'));
       setContratsList(cData || []);
+
+      const fetchedTypes = tData || [];
+      if (chantier.type_travaux && !fetchedTypes.includes(chantier.type_travaux)) {
+        fetchedTypes.push(chantier.type_travaux);
+      }
+      setTypesList(fetchedTypes);
 
       setEditNom(chantier.nom);
       setEditDescription(chantier.description || '');
@@ -507,7 +517,11 @@ export default function ChantierDetail() {
                 {chantier.photos?.map(photo => {
                   const canDeletePhoto = user.role === 'direction' || user.role === 'admin' || (user.role === 'chef_chantier' && Number(photo.uploaded_by) === Number(user.id));
                   return (
-                    <div key={photo.id} style={{ position: 'relative', aspectRatio: '4/3', borderRadius: 8, overflow: 'hidden', border: `1px solid ${T.border}` }}>
+                    <div 
+                      key={photo.id} 
+                      onClick={() => setSelectedPhoto(photo)}
+                      style={{ position: 'relative', aspectRatio: '4/3', borderRadius: 8, overflow: 'hidden', border: `1px solid ${T.border}`, cursor: 'pointer' }}
+                    >
                       <img 
                         src={formatPhotoUrl(photo.url)} 
                         alt={photo.legende} 
@@ -1011,12 +1025,17 @@ export default function ChantierDetail() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div style={S.formGroup}>
                   <label style={S.label}>Type d'ouvrage *</label>
-                  <input 
-                    style={S.input} 
+                  <select 
+                    style={{ ...S.input, background: T.modalBg }}
                     value={editTypeTravaux}
                     onChange={e => setEditTypeTravaux(e.target.value)}
                     required
-                  />
+                  >
+                    <option value="" disabled>Sélectionner un type...</option>
+                    {typesList.map(t => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
                 </div>
                 <div style={S.formGroup}>
                   <label style={S.label}>Chef de chantier *</label>
@@ -1101,6 +1120,106 @@ export default function ChantierDetail() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Photo Lightbox Modal */}
+      {selectedPhoto && (
+        <div 
+          onClick={() => setSelectedPhoto(null)}
+          style={{
+            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+            background: 'rgba(11, 15, 25, 0.85)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            zIndex: 9999, padding: 24,
+            animation: 'fadeIn 0.2s ease',
+            backdropFilter: 'blur(8px)',
+            WebkitBackdropFilter: 'blur(8px)'
+          }}
+        >
+          <div 
+            onClick={e => e.stopPropagation()}
+            style={{
+              background: T.modalBg,
+              borderRadius: 20,
+              maxWidth: 750,
+              width: '100%',
+              overflow: 'hidden',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+              animation: 'zoomIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
+              border: `1px solid ${T.border}`,
+              display: 'flex',
+              flexDirection: 'column'
+            }}
+          >
+            {/* Header info */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 20px', borderBottom: `1px solid ${T.border}` }}>
+              <div>
+                <h4 style={{ fontSize: 14, fontWeight: 800, color: T.textPrimary, margin: 0 }}>
+                  {chantier.nom || 'Suivi photo Vicas'}
+                </h4>
+                <span style={{ fontSize: 10, color: T.textMuted }}>
+                  Ajoutée le {new Date(selectedPhoto.created_at).toLocaleDateString('fr-FR')}
+                </span>
+              </div>
+              <button 
+                onClick={() => setSelectedPhoto(null)} 
+                style={{
+                  background: 'none', border: 'none',
+                  fontSize: 22, cursor: 'pointer', color: T.textMuted
+                }}
+              >
+                ×
+              </button>
+            </div>
+
+            {/* Photo preview container */}
+            <div style={{ background: '#070a13', display: 'flex', alignItems: 'center', justifyContent: 'center', maxHeight: '60vh', overflow: 'hidden' }}>
+              <img 
+                src={formatPhotoUrl(selectedPhoto.url)} 
+                alt={selectedPhoto.legende} 
+                style={{ maxWidth: '100%', maxHeight: '60vh', objectFit: 'contain' }} 
+              />
+            </div>
+
+            {/* Footer info & button */}
+            <div style={{ padding: '16px 20px', borderTop: `1px solid ${T.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+              <div style={{ flex: 1, minWidth: 200 }}>
+                <span style={S.badge(
+                  selectedPhoto.type === "avant" ? T.coral : selectedPhoto.type === "apres" ? T.green : T.blue,
+                  selectedPhoto.type === "avant" ? T.coralLight : selectedPhoto.type === "apres" ? T.greenLight : T.blueLight
+                )}>
+                  {selectedPhoto.type === 'avant' ? 'Avant travaux' : selectedPhoto.type === 'apres' ? 'Après travaux' : 'Suivi en cours'}
+                </span>
+                <p style={{ fontSize: 12.5, color: T.textSecondary, margin: '8px 0 0 0', fontStyle: 'italic' }}>
+                  "{selectedPhoto.legende || 'Aucune légende enregistrée pour cette photo.'}"
+                </p>
+              </div>
+              
+              <div style={{ display: 'flex', gap: 8 }}>
+                {(user.role === 'direction' || user.role === 'admin' || (user.role === 'chef_chantier' && Number(selectedPhoto.uploaded_by) === Number(user.id))) && (
+                  <button 
+                    onClick={() => {
+                      handleDeletePhoto(selectedPhoto.id);
+                      setSelectedPhoto(null);
+                    }}
+                    style={{ ...S.btn("outline"), color: T.red, borderColor: T.red }}
+                  >
+                    Supprimer
+                  </button>
+                )}
+                <a 
+                  href={formatPhotoUrl(selectedPhoto.url)}
+                  download={`photo_vicas_${selectedPhoto.id}.jpg`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ ...S.btn("outline"), textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  Télécharger
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       )}

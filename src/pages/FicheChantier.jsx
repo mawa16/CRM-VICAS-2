@@ -18,25 +18,30 @@ export default function FicheChantier() {
   const [region, setRegion] = useState('Dakar');
   const [ville, setVille] = useState('');
   const [specification, setSpecification] = useState('');
-  const [typeTravaux, setTypeTravaux] = useState('Curage');
+  const [typeTravaux, setTypeTravaux] = useState('');
   const [dateDebut, setDateDebut] = useState('');
   const [dateFinPrevue, setDateFinPrevue] = useState('');
   const [contratId, setContratId] = useState('');
   const [chefChantierId, setChefChantierId] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const types = ["Construction", "Curage", "Pose réseaux", "Génie civil", "Réhabilitation"];
+  const [types, setTypes] = useState([]);
 
   useEffect(() => {
     async function loadFormData() {
       try {
-        const [contratsData, usersData] = await Promise.all([
+        const [contratsData, usersData, typesData] = await Promise.all([
           api.get('/contrats'),
-          api.get('/users')
+          api.get('/users'),
+          api.get('/types-travaux')
         ]);
         setContrats(contratsData || []);
         // Ne filtrer que les chefs de chantiers actifs
         setChefs((usersData || []).filter(u => u.role === 'chef_chantier' && u.is_active));
+        setTypes(typesData || []);
+        if (typesData && typesData.length > 0) {
+          setTypeTravaux(typesData[0]);
+        }
       } catch (err) {
         console.error("Erreur lors du chargement du formulaire:", err);
       } finally {
