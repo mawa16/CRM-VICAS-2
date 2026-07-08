@@ -153,7 +153,7 @@ function VueConnexion({ onLogin, onForgot, onRegister }) {
         Créer un compte collaborateur
       </button>
 
-      {/* Comptes demo */}
+      {/* Comptes demo
       <div style={{ marginTop: 24, padding: '14px', background: 'rgba(255,255,255,0.02)', borderRadius: 12, border: `1px solid ${T.border}` }}>
         <div style={{ fontSize: 10, fontWeight: 700, color: T.textSecondary, marginBottom: 8, letterSpacing: '0.06em', textTransform: 'uppercase' }}>🔧 Comptes de démo (Soutenance)</div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
@@ -179,6 +179,7 @@ function VueConnexion({ onLogin, onForgot, onRegister }) {
           Mot de passe universel : <b>vicas2025</b>
         </div>
       </div>
+      */}
     </>
   );
 }
