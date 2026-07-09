@@ -20,4 +20,9 @@ class Contrat extends Model
     {
         return $this->hasMany(Chantier::class);
     }
+
+    public function avenants()
+    {
+        return $this->hasMany(Avenant::class);
+    }
 }

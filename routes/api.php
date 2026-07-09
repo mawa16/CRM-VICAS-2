@@ -25,6 +25,7 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 Route::middleware(['auth:sanctum', 'role:commercial,direction,admin'])->group(function () {
     Route::apiResource('clients', ClientController::class);
+    Route::post('contrats/{contrat}/renew', [ContratController::class, 'renew']);
     Route::apiResource('contrats', ContratController::class);
 });
 Route::middleware(['auth:sanctum', 'role:direction,admin,chef_chantier'])->group(function () {

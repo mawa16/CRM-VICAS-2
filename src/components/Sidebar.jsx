@@ -47,8 +47,8 @@ export default function Sidebar() {
     if (role === 'commercial') {
       return t.to === '/clients' || t.to === '/contrats';
     }
-    if (t.to === '/utilisateurs') return role === 'direction';
-    if (t.to === '/parametres') return role === 'direction';
+    if (t.to === '/utilisateurs') return false;
+    if (t.to === '/parametres') return false;
     if (t.to === '/fiche') return role === 'direction';
     if (t.to === '/clients') return role === 'direction';
     if (t.to === '/contrats') return role === 'direction';

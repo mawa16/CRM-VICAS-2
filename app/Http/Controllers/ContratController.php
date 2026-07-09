@@ -9,7 +9,7 @@ class ContratController extends Controller
 {
     public function index()
     {
-        return Contrat::with('client')->get();
+        return Contrat::with('client', 'avenants')->get();
     }
 
     public function store(Request $request)
@@ -39,7 +39,7 @@ class ContratController extends Controller
 
     public function show(Contrat $contrat)
     {
-        return $contrat->load('client', 'chantiers');
+        return $contrat->load('client', 'chantiers', 'avenants');
     }
 
     public function update(Request $request, Contrat $contrat)
@@ -73,5 +73,29 @@ class ContratController extends Controller
         $contrat->delete();
 
         return response()->json(['message' => 'Contrat supprimé']);
+    }
+
+    public function renew(Request $request, Contrat $contrat)
+    {
+        $data = $request->validate([
+            'nouvelle_date_fin' => 'required|date|after:' . $contrat->date_fin,
+            'motif' => 'required|string',
+            'montant_additionnel' => 'nullable|numeric|min:0',
+        ]);
+
+        $contrat->avenants()->create([
+            'motif' => $data['motif'],
+            'ancienne_date_fin' => $contrat->date_fin,
+            'nouvelle_date_fin' => $data['nouvelle_date_fin'],
+            'montant_additionnel' => $data['montant_additionnel'] ?? 0.0,
+        ]);
+
+        $contrat->date_fin = $data['nouvelle_date_fin'];
+        if (isset($data['montant_additionnel']) && $data['montant_additionnel'] > 0) {
+            $contrat->montant += $data['montant_additionnel'];
+        }
+        $contrat->save();
+
+        return response()->json($contrat->load('client', 'avenants'));
     }
 }

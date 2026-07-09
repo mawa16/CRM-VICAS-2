@@ -243,7 +243,7 @@ export default function App() {
     ? chantiers.filter(c => Number(c.chef_chantier_id) === Number(user.id))
     : chantiers;
 
-  const canWriteReport = ['admin', 'direction', 'chef_chantier'].includes(user.role);
+  const canWriteReport = user.role === 'chef_chantier';
 
   return (
     <BrowserRouter>

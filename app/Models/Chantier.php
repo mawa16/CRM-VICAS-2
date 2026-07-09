@@ -25,6 +25,11 @@ class Chantier extends Model
         return $this->belongsTo(User::class, 'chef_chantier_id');
     }
 
+    public function chefsChantier()
+    {
+        return $this->belongsToMany(User::class, 'chantier_user', 'chantier_id', 'user_id');
+    }
+
     public function avancements()
     {
         return $this->hasMany(Avancement::class);

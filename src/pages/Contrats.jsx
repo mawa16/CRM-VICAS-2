@@ -29,6 +29,14 @@ export default function Contrats() {
   const [uploading, setUploading] = useState(false);
   const [viewPdfUrl, setViewPdfUrl] = useState(null);
 
+  // Renew/Avenant States
+  const [isRenewModalOpen, setIsRenewModalOpen] = useState(false);
+  const [renewContrat, setRenewContrat] = useState(null);
+  const [nouvelleDateFin, setNouvelleDateFin] = useState("");
+  const [motifAvenant, setMotifAvenant] = useState("");
+  const [montantAdditionnel, setMontantAdditionnel] = useState("");
+  const [renewing, setRenewing] = useState(false);
+
   const user = JSON.parse(localStorage.getItem('user') || '{}') || {};
   const canModify = ['admin', 'direction', 'commercial'].includes(user.role);
 
@@ -155,6 +163,44 @@ export default function Contrats() {
     }
   }
 
+  function openRenewModal(c) {
+    setRenewContrat(c);
+    setNouvelleDateFin("");
+    setMotifAvenant("");
+    setMontantAdditionnel("");
+    setIsRenewModalOpen(true);
+  }
+
+  async function handleRenewSubmit(e) {
+    e.preventDefault();
+    if (!nouvelleDateFin || !motifAvenant) {
+      alert("Veuillez renseigner la nouvelle date de fin et le motif de l'avenant.");
+      return;
+    }
+
+    if (new Date(nouvelleDateFin) <= new Date(renewContrat.date_fin)) {
+      alert("⚠️ La nouvelle date de fin doit être postérieure à la date de fin actuelle (" + new Date(renewContrat.date_fin).toLocaleDateString('fr-FR') + ").");
+      return;
+    }
+
+    setRenewing(true);
+    try {
+      await api.post(`/contrats/${renewContrat.id}/renew`, {
+        nouvelle_date_fin: nouvelleDateFin,
+        motif: motifAvenant,
+        montant_additionnel: montantAdditionnel ? Number(montantAdditionnel) : 0,
+      });
+
+      alert("Avenant de prolongation enregistré avec succès ! Le contrat a été mis à jour.");
+      setIsRenewModalOpen(false);
+      loadData();
+    } catch (err) {
+      alert("Erreur lors de la sauvegarde de l'avenant: " + err.message);
+    } finally {
+      setRenewing(false);
+    }
+  }
+
   // Filtered List
   const filteredContrats = contrats.filter(c => 
     c.reference.toLowerCase().includes(search.toLowerCase()) ||
@@ -257,7 +303,21 @@ export default function Contrats() {
                   <td style={{ ...S.td, fontWeight: 700, color: T.orange }}>{formatFCFA(c.montant)} F</td>
                   <td style={{ ...S.td, fontWeight: 500, color: T.textSecondary }}>{c.banque || '-'}</td>
                   <td style={S.td}>
-                    du {new Date(c.date_debut).toLocaleDateString('fr-FR')} au {new Date(c.date_fin).toLocaleDateString('fr-FR')}
+                    <div style={{ fontWeight: 600 }}>du {new Date(c.date_debut).toLocaleDateString('fr-FR')} au {new Date(c.date_fin).toLocaleDateString('fr-FR')}</div>
+                    {c.avenants && c.avenants.length > 0 && (
+                      <div style={{ marginTop: 6, fontSize: 10, color: T.orangeMid, background: 'rgba(249,115,22,0.03)', padding: '6px 8px', borderRadius: 8, border: `1px solid ${T.border}`, maxWidth: 220 }}>
+                        <strong style={{ display: 'block', marginBottom: 2 }}>Avenants appliqués :</strong>
+                        {c.avenants.map((av, idx) => (
+                          <div key={av.id} style={{ paddingLeft: 4, marginTop: 4, borderLeft: `2px solid ${T.orange}`, lineHeight: 1.3 }}>
+                            <span style={{ fontWeight: 700 }}>Avenant N°{idx+1} :</span> Prolongé au {new Date(av.nouvelle_date_fin).toLocaleDateString('fr-FR')}
+                            <div style={{ fontStyle: 'italic', opacity: 0.85 }}>Motif: {av.motif}</div>
+                            {av.montant_additionnel > 0 && (
+                              <div style={{ fontWeight: 700, color: T.green }}>+{formatFCFA(av.montant_additionnel)} F</div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </td>
                   <td style={S.td}>
                     {c.pdf_path ? (
@@ -292,6 +352,12 @@ export default function Contrats() {
                   </td>
                   {canModify && (
                     <td style={{ ...S.td, textAlign: 'right' }}>
+                      <button 
+                        onClick={() => openRenewModal(c)}
+                        style={{ background: 'none', border: 'none', color: T.orange, marginRight: 12, cursor: 'pointer', fontWeight: 700, fontSize: 12 }}
+                      >
+                        Prolonger
+                      </button>
                       <button 
                         onClick={() => openEditModal(c)}
                         style={{ background: 'none', border: 'none', color: T.blue, marginRight: 12, cursor: 'pointer', fontWeight: 600, fontSize: 12 }}
@@ -437,6 +503,69 @@ export default function Contrats() {
                 </button>
                 <button type="submit" disabled={uploading} style={{ ...S.btn("primary"), flex: 1 }}>
                   {uploading ? "Enregistrement..." : (editingContrat ? "Enregistrer" : "Créer le marché")}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Prolongation d'Avenant */}
+      {isRenewModalOpen && renewContrat && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15,23,42,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999 }}>
+          <div style={{ background: T.modalBg, borderRadius: 16, width: '100%', maxWidth: 500, padding: 24, border: `1px solid ${T.border}`, boxShadow: '0 15px 40px rgba(0,0,0,0.15)', animation: 'fadeIn 0.2s ease-out' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+              <h3 style={{ fontSize: 18, fontWeight: 700, color: T.textPrimary, margin: 0 }}>
+                Prolonger le marché (Avenant)
+              </h3>
+              <button onClick={() => setIsRenewModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: 18, cursor: 'pointer', color: T.textMuted }}>×</button>
+            </div>
+
+            <div style={{ fontSize: 12, color: T.textSecondary, marginBottom: 16, padding: '10px 14px', background: 'rgba(249,115,22,0.05)', borderRadius: 12, border: `1px solid ${T.orange}40` }}>
+              Marché réf. <strong>{renewContrat.reference}</strong><br/>
+              📅 Échéance actuelle : <strong>{new Date(renewContrat.date_fin).toLocaleDateString('fr-FR')}</strong>
+            </div>
+
+            <form onSubmit={handleRenewSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={S.formGroup}>
+                <label style={S.label}>Nouvelle date de fin d'exécution *</label>
+                <input 
+                  type="date"
+                  style={S.input} 
+                  value={nouvelleDateFin}
+                  onChange={e => setNouvelleDateFin(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div style={S.formGroup}>
+                <label style={S.label}>Avenant financier (Montant additionnel en FCFA, optionnel)</label>
+                <input 
+                  type="number"
+                  style={S.input} 
+                  placeholder="Ex: 5000000"
+                  value={montantAdditionnel}
+                  onChange={e => setMontantAdditionnel(e.target.value)}
+                />
+              </div>
+
+              <div style={S.formGroup}>
+                <label style={S.label}>Motif ou justification de la prolongation *</label>
+                <textarea 
+                  style={{ ...S.input, height: 80, resize: 'none' }}
+                  placeholder="Ex: Retards de livraison de conduites, intempéries exceptionnelles, travaux supplémentaires demandés par le Maître d'ouvrage..."
+                  value={motifAvenant}
+                  onChange={e => setMotifAvenant(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: 12, marginTop: 10 }}>
+                <button type="button" onClick={() => setIsRenewModalOpen(false)} disabled={renewing} style={{ ...S.btn("outline"), flex: 1 }}>
+                  Annuler
+                </button>
+                <button type="submit" disabled={renewing} style={{ ...S.btn("primary"), flex: 1 }}>
+                  {renewing ? "Enregistrement..." : "Appliquer l'avenant"}
                 </button>
               </div>
             </form>

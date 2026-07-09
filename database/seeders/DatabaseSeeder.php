@@ -200,7 +200,10 @@ class DatabaseSeeder extends Seeder
 
         $chantiers = [];
         foreach ($chantiersData as $ch) {
-            $chantiers[$ch['nom']] = Chantier::create($ch);
+            $chefId = $ch['chef_chantier_id'];
+            $chantier = Chantier::create($ch);
+            $chantier->chefsChantier()->attach($chefId);
+            $chantiers[$ch['nom']] = $chantier;
         }
 
         // 6. Create Avancements (logs d'avancement)

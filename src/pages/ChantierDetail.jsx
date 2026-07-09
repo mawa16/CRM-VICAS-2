@@ -187,7 +187,7 @@ export default function ChantierDetail() {
   }
 
   // Est-ce son chantier ?
-  const isMyChantier = isChef && Number(chantier.chef_chantier_id) === Number(user.id);
+  const isMyChantier = isChef;
   const canUpdate = isDirectionOrAdmin || isMyChantier;
 
   // Soumission avancement
@@ -791,17 +791,32 @@ export default function ChantierDetail() {
             <div style={S.cardTitle}>Superveillance & Encadrement</div>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 10 }}>
-              {/* Chef de chantier */}
-              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: `1px solid ${T.border}` }}>
-                <div style={S.avatar(T.blueLight, T.blue)}>
-                  {chantier.chef_chantier?.name ? chantier.chef_chantier.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase() : 'CC'}
+              {/* Chefs de chantier */}
+              {chantier.chefs_chantier && chantier.chefs_chantier.length > 0 ? (
+                chantier.chefs_chantier.map(chef => (
+                  <div key={chef.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: `1px solid ${T.border}` }}>
+                    <div style={S.avatar(T.blueLight, T.blue)}>
+                      {chef.name ? chef.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase() : 'CC'}
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: T.textPrimary }}>{chef.name}</div>
+                      <div style={{ fontSize: 11, color: T.textMuted }}>{chef.email}</div>
+                    </div>
+                    <span style={S.badge(T.blue, T.blueLight)}>Chef de chantier VICAS</span>
+                  </div>
+                ))
+              ) : (
+                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: `1px solid ${T.border}` }}>
+                  <div style={S.avatar(T.blueLight, T.blue)}>
+                    {chantier.chef_chantier?.name ? chantier.chef_chantier.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase() : 'CC'}
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: T.textPrimary }}>{chantier.chef_chantier?.name || 'Non attribué'}</div>
+                    <div style={{ fontSize: 11, color: T.textMuted }}>{chantier.chef_chantier?.email || '-'}</div>
+                  </div>
+                  <span style={S.badge(T.blue, T.blueLight)}>Chef de chantier VICAS</span>
                 </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: T.textPrimary }}>{chantier.chef_chantier?.name || 'Non attribué'}</div>
-                  <div style={{ fontSize: 11, color: T.textMuted }}>{chantier.chef_chantier?.email || '-'}</div>
-                </div>
-                <span style={S.badge(T.blue, T.blueLight)}>Chef de chantier VICAS</span>
-              </div>
+              )}
 
               {/* Client Responsable */}
               <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: `1px solid ${T.border}` }}>
